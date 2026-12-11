@@ -13,7 +13,6 @@ export interface NotificationRead {
 }
 
 export interface UnreadCountResponse {
-    unread_count?: number;
-    count?: number;
+    unread?: number;
     [key: string]: any;
 }

@@ -40,9 +40,7 @@ export class NotificationButtonComponent implements OnInit {
     }
 
     get unreadCount(): number {
-        const signalCount = this.notificationService.unreadCountSignal();
-        const listCount = this.notifications.filter(n => !(n.is_read || n.read)).length;
-        return Math.max(signalCount, listCount);
+        return this.notificationService.unreadCountSignal();
     }
 
     get loading(): boolean {
@@ -61,10 +59,10 @@ export class NotificationButtonComponent implements OnInit {
     }
 
     togglePanel(event: Event, overlay: any) {
-        overlay.toggle(event);
-        if (overlay.overlayVisible) {
-            this.refreshData();
+        if (!overlay.overlayVisible) {
+            this.notificationService.fetchNotifications().subscribe();
         }
+        overlay.toggle(event);
     }
 
     refreshData() {

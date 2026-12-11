@@ -256,8 +256,10 @@ export class HomeComponent implements OnInit, OnDestroy {
         // social-share image never points at a stale/wrong host.
         const imageUrl = isPlatformBrowser(this.platformId)
             ? `${window.location.origin}/assets/hero-banner.webp`
-            : 'https://karukolpo.com/assets/hero-banner.webp';
-        const siteUrl = 'https://karukolpo.com/';
+            : 'https://karukolpocrafts.com/assets/hero-banner.webp';
+        const siteUrl = isPlatformBrowser(this.platformId)
+            ? `${window.location.origin}/`
+            : 'https://karukolpocrafts.com/';
 
         this.titleService.setTitle(title);
 

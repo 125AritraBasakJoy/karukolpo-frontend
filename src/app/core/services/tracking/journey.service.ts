@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../../../environments/environment';
 import { getDeviceId } from '../../../utils/device-id';
 
-type JourneyEventName = 'page_view' | 'add_to_cart' | 'remove_from_cart' | 'begin_checkout';
+type JourneyEventName = 'page_view' | 'view_product' | 'add_to_cart' | 'remove_from_cart' | 'begin_checkout';
 
 interface JourneyEvent {
   event: JourneyEventName;
@@ -12,6 +12,7 @@ interface JourneyEvent {
   quantity?: number | null;
   dwell_ms?: number | null;
 }
+
 
 /** Must not exceed MAX_EVENTS_PER_BATCH in app/routers/track.py, or the batch 422s. */
 const MAX_BATCH = 20;

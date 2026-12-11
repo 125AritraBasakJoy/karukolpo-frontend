@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { Subscription, Subject, Observable, of, interval } from 'rxjs';
-import { catchError, map, tap, switchMap, filter } from 'rxjs/operators';
+import { catchError, map, tap, switchMap, filter, exhaustMap } from 'rxjs/operators';
 import { OrderService } from '../order/order.service';
 import { ProductService } from '../product/product.service';
 import { ApiService } from '../api/api.service';
@@ -118,20 +118,21 @@ export class NotificationService {
                 if (typeof res === 'number') {
                     return res;
                 }
-                if (res && typeof res === 'object') {
-                    if (typeof res.unread_count === 'number') return res.unread_count;
-                    if (typeof res.count === 'number') return res.count;
+                if (res && typeof res === 'object' && typeof res.unread === 'number') {
+                    return res.unread;
                 }
                 return 0;
             }),
             tap(count => {
+                const before = this.unreadCountSignal();
                 this.unreadCountSignal.set(count);
+                if (count > before) this.fetchNotifications().subscribe();
             }),
             catchError(err => {
-                console.warn('Failed to fetch unread count from backend, computing locally:', err);
-                const localUnread = this.notificationsSignal().filter(n => !(n.is_read || n.read)).length;
-                this.unreadCountSignal.set(localUnread);
-                return of(localUnread);
+                // Keep the last known server count. Falling back to the unread rows of the
+                // 50-item page would silently report 0 for a feed larger than one page.
+                console.warn('Failed to fetch unread count from backend, keeping last known count:', err);
+                return of(this.unreadCountSignal());
             })
         );
     }
@@ -141,6 +142,10 @@ export class NotificationService {
      * Mark single notification as read
      */
     markNotificationAsRead(notif: NotificationRead): Observable<void> {
+        const wasUnread = !(notif.is_read || notif.read);
+        if (wasUnread) {
+            this.unreadCountSignal.update(c => Math.max(0, c - 1));
+        }
         // Optimistic UI update
         this.updateLocalReadState(notif.id, true);
 
@@ -228,7 +233,10 @@ export class NotificationService {
         }
         this.notificationsSignal.set(currentList);
         this.saveLocalNotifications(currentList);
-        this.recalculateUnreadCount();
+        // If the new notification is unread, increment the server count.
+        if (!(normalized.is_read || normalized.read)) {
+            this.unreadCountSignal.update(c => c + 1);
+        }
     }
 
     clearNotifications() {
@@ -264,6 +272,10 @@ export class NotificationService {
             this.orderSub.unsubscribe();
             this.orderSub = undefined;
         }
+        if (this.visibilityHandler && isPlatformBrowser(this.platformId)) {
+            document.removeEventListener('visibilitychange', this.visibilityHandler);
+            this.visibilityHandler = undefined;
+        }
     }
 
     refreshAll() {
@@ -271,16 +283,22 @@ export class NotificationService {
         this.fetchUnreadCount().subscribe();
     }
 
+    private visibilityHandler?: () => void;
+
     private startPolling() {
         if (!isPlatformBrowser(this.platformId) || this.pollingSub) return;
 
-        // Poll unread count & notifications every 30 seconds when authenticated and tab is active
         this.pollingSub = interval(30000).pipe(
-            filter(() => this.authService.isAuthenticated() && (typeof document === 'undefined' || !document.hidden))
-        ).subscribe(() => {
-            this.fetchUnreadCount().subscribe();
-            this.fetchNotifications().subscribe();
-        });
+            filter(() => this.authService.isAuthenticated() && !document.hidden),
+            exhaustMap(() => this.fetchUnreadCount().pipe(catchError(() => of(this.unreadCountSignal()))))
+        ).subscribe();
+
+        this.visibilityHandler = () => {
+            if (!document.hidden && this.authService.isAuthenticated()) {
+                this.fetchUnreadCount().subscribe();
+            }
+        };
+        document.addEventListener('visibilitychange', this.visibilityHandler);
     }
 
     private updateLocalReadState(id: string, isRead: boolean) {
@@ -292,7 +310,6 @@ export class NotificationService {
         });
         this.notificationsSignal.set(updatedList);
         this.saveLocalNotifications(updatedList);
-        this.recalculateUnreadCount();
     }
 
     private recalculateUnreadCount() {

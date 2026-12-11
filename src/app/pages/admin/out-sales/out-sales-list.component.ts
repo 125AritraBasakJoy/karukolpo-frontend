@@ -195,7 +195,7 @@ export class OutSalesListComponent implements OnInit {
 
   loadSales() {
     this.loading.set(true);
-    this.outSalesService.listSales(0, 200).pipe(
+    this.outSalesService.getAllSales().pipe(
       finalize(() => this.loading.set(false))
     ).subscribe({
       next: (sales) => {
@@ -218,7 +218,7 @@ export class OutSalesListComponent implements OnInit {
   }
 
   loadReviewQueueCount() {
-    this.outSalesService.listSales(0, 200, 'completed', 'unreviewed').subscribe({
+    this.outSalesService.getAllSales('completed', 'unreviewed').subscribe({
       next: (unreviewed) => {
         this.reviewCount.set((unreviewed || []).length);
       },

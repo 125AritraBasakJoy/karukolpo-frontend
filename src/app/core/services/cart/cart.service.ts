@@ -1,7 +1,7 @@
 import { Injectable, signal, computed, Inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { forkJoin, Subject, of } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap, catchError, tap } from 'rxjs/operators';
+import { Subject, of } from 'rxjs';
+import { debounceTime, switchMap, catchError, tap } from 'rxjs/operators';
 import { CartItem, CartCombo } from '../../../models/cart.model';
 import { Product } from '../../../models/product.model';
 import { ComboView } from '../../../models/combo.model';
@@ -23,21 +23,60 @@ export class CartService {
   cart = signal<CartItem[]>([]);
   combos = signal<CartCombo[]>([]);
 
-  quote = signal<CartQuoteResponse | null>(null);
-  quoteLoading = signal<boolean>(false);
-  quoteError = signal<string | null>(null);
+    quote = signal<CartQuoteResponse | null>(null);
+    quoteLoading = signal<boolean>(false);
+    quoteError = signal<string | null>(null);
+    /** True when the cart or the form changed since the last successful quote. */
+    quoteStale = signal<boolean>(false);
 
-  private quoteWanted = false;
-  private lastQuotedKey: string | null = null;
-  private quoteSubject = new Subject<void>();
-  private quoteContext: { district?: string | null; phone?: string | null; couponCode?: string | null } = {};
+    /**
+     * Which surfaces currently show a quote. A plain boolean was wrong: the cart page
+     * and the home checkout modal can be open at the same time, and closing one of them
+     * must not stop the other from being priced.
+     */
+    private quoteOwners = new Set<string>();
+    private quoteContext: { district?: string | null; phone?: string | null; couponCode?: string | null } = {};
+    private quoteSubject = new Subject<void>();
+    private lastQuotedKey: string | null = null;
+    private inFlightKey: string | null = null;
+    /** Bumped whenever the set of quote owners changes, so late answers can be dropped. */
+    private quoteEpoch = 0;
 
-  setQuoteWanted(wanted: boolean) {
-    this.quoteWanted = wanted;
-    if (wanted) {
-      this.quoteSubject.next();
+    /** A quote may only be shown, and only paid for, when it matches the current cart. */
+    canCheckout = computed(() => {
+        if (this.isEmpty()) return false;
+        const quote = this.quote();
+        if (!quote) return false;
+        if (this.quoteLoading() || this.quoteError() || this.quoteStale()) return false;
+        return !(quote.problems || []).length;
+    });
+
+    /**
+     * The cart page and the checkout modal call this when they open and when they close.
+     * `owner` identifies the surface, so one surface closing does not disable the other.
+     */
+    setQuoteWanted(owner: string, wanted: boolean) {
+        const had = this.quoteOwners.size > 0;
+        if (wanted) {
+            this.quoteOwners.add(owner);
+        } else {
+            this.quoteOwners.delete(owner);
+        }
+        const has = this.quoteOwners.size > 0;
+        if (had !== has) {
+            this.quoteEpoch++;
+        }
+        if (!has) {
+            // Nobody is showing a quote: stop any work in flight and drop the answer.
+            this.quoteLoading.set(false);
+            this.inFlightKey = null;
+            return;
+        }
+        if (wanted) {
+            this.quoteSubject.next();
+        }
     }
-  }
+
 
   getItemPrice(product: Product): number {
     return product.effective_price !== undefined && product.effective_price !== null
@@ -130,11 +169,17 @@ export class CartService {
     this.quoteSubject.pipe(
       debounceTime(300),
       switchMap(() => {
+        if (!this.quoteOwners.size) {
+          return of(null);
+        }
+
         if (this.isEmpty()) {
           this.quote.set(null);
           this.quoteLoading.set(false);
           this.quoteError.set(null);
+          this.quoteStale.set(false);
           this.lastQuotedKey = null;
+          this.inFlightKey = null;
           return of(null);
         }
 
@@ -142,23 +187,48 @@ export class CartService {
         const req = this.buildQuoteRequest(district, phone, couponCode);
         const key = JSON.stringify(req);
         if (key === this.lastQuotedKey) {
+          // Same cart, same form: the answer we already hold is still the answer.
+          this.quoteStale.set(false);
+          this.quoteLoading.set(false);
+          return of(null);
+        }
+        if (key === this.inFlightKey) {
+          // The same request is already running. Do not restart it.
           return of(null);
         }
 
         this.quoteLoading.set(true);
         this.quoteError.set(null);
+        this.inFlightKey = key;
+        const epoch = this.quoteEpoch;
 
         return this.comboService.quoteCart(req, true).pipe(
           tap({
             next: (res) => {
+              if (this.inFlightKey === key) {
+                this.inFlightKey = null;
+              }
+              // A late answer must not restore totals after the cart changed, the form
+              // changed, or the surface that wanted the quote was closed.
+              if (epoch !== this.quoteEpoch || key !== this.currentQuoteKey()) {
+                return;
+              }
               this.lastQuotedKey = key;
               this.quote.set(res);
               this.quoteLoading.set(false);
               this.quoteError.set(null);
+              this.quoteStale.set(false);
             },
             error: (err) => {
-              this.lastQuotedKey = null;
+              if (this.inFlightKey === key) {
+                this.inFlightKey = null;
+              }
+              if (epoch !== this.quoteEpoch) {
+                return;
+              }
+              this.lastQuotedKey = null;               // let a retry through
               this.quoteLoading.set(false);
+              this.quoteStale.set(true);
               const detail = err?.error?.detail || err?.message || 'Failed to price cart';
               this.quoteError.set(detail);
             }
@@ -167,6 +237,12 @@ export class CartService {
         );
       })
     ).subscribe();
+  }
+
+  /** The identity of the request the cart and the form currently describe. */
+  private currentQuoteKey(): string {
+    const { district, phone, couponCode } = this.quoteContext;
+    return JSON.stringify(this.buildQuoteRequest(district, phone, couponCode));
   }
 
   buildQuoteRequest(
@@ -194,13 +270,22 @@ export class CartService {
     };
   }
 
+  /**
+   * With arguments: the checkout form changed (district, phone or coupon).
+   * Without: the cart changed, and the form's last values still apply.
+   */
   fetchQuote(district?: string | null, phone?: string | null, couponCode?: string | null) {
     if (arguments.length > 0) {
       this.quoteContext = { district, phone, couponCode };
     }
-    if (this.quoteWanted) {
-      this.quoteSubject.next();
+    if (!this.quoteOwners.size) {
+      // Nothing shows a quote, so there is nothing to price. See B8: the quote endpoint
+      // is rate limited per IP, and callers outside checkout were eating that budget.
+      return;
     }
+    // The totals on screen no longer describe the cart until the next answer arrives.
+    this.quoteStale.set(true);
+    this.quoteSubject.next();
   }
 
   private saveCombos() {
@@ -324,44 +409,6 @@ export class CartService {
     this.saveCombos();
     this.fetchQuote();
     return true;
-  }
-
-  refreshCartProducts() {
-    const current = this.cart();
-    if (current.length === 0) return;
-
-    const uniqueIds = Array.from(new Set(current.map(i => i.product.id).filter(Boolean)));
-    const fetches = uniqueIds.map(id => this.productService.getProductById(id));
-
-    forkJoin(fetches).subscribe({
-      next: (freshProducts) => {
-        let cartUpdated = false;
-        const updatedItems = this.cart().map(item => {
-          const fresh = freshProducts.find(p => p && p.id === item.product.id);
-          if (fresh) {
-            cartUpdated = true;
-            return {
-              ...item,
-              product: {
-                ...item.product,
-                price: fresh.price,
-                effective_price: fresh.effective_price,
-                isInStock: fresh.isInStock,
-                stock: fresh.stock ?? item.product.stock,
-                manualStockStatus: fresh.manualStockStatus ?? item.product.manualStockStatus
-              }
-            };
-          }
-          return item;
-        });
-
-        if (cartUpdated) {
-          this.cart.set(updatedItems);
-          this.saveCart();
-        }
-      },
-      error: (err) => console.error('Failed to refresh cart products', err)
-    });
   }
 
   private saveCart() {
@@ -490,9 +537,11 @@ export class CartService {
   }
 
   markCheckoutLeft() {
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.setItem(this.ABANDON_KEY, String(Date.now()));
-    }
+    if (!isPlatformBrowser(this.platformId)) return;
+    localStorage.setItem(this.ABANDON_KEY, String(Date.now()));
+    // Arm the clock now. Without this the cart only expired on the next visit, so a
+    // customer who left checkout and kept the tab open kept their cart forever.
+    this.handleAbandonedCart();
   }
 
   clearAbandonClock() {
@@ -545,7 +594,11 @@ export class CartService {
     this.cart.set([]);
     this.combos.set([]);
     this.quote.set(null);
+    this.quoteLoading.set(false);
+    this.quoteError.set(null);
+    this.quoteStale.set(false);
     this.lastQuotedKey = null;
+    this.inFlightKey = null;
     this.quoteContext = {};
     this.saveCart();
     this.saveCombos();

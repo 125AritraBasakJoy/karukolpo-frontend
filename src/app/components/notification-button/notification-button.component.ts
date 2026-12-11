@@ -40,9 +40,7 @@ export class NotificationButtonComponent implements OnInit {
     }
 
     get unreadCount(): number {
-        const signalCount = this.notificationService.unreadCountSignal();
-        const listCount = this.notifications.filter(n => !(n.is_read || n.read)).length;
-        return Math.max(signalCount, listCount);
+        return this.notificationService.unreadCountSignal();
     }
 
     get loading(): boolean {

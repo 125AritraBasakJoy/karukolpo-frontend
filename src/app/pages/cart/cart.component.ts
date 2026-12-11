@@ -41,6 +41,7 @@ import { BundlePickerComponent } from '../../components/bundle-picker/bundle-pic
     styleUrls: ['./cart.component.scss'],
 })
 export class CartComponent implements OnInit, OnDestroy {
+    static readonly QUOTE_OWNER = 'cart-page';
     loading = signal<boolean>(false);
     today = new Date();
 
@@ -96,6 +97,9 @@ export class CartComponent implements OnInit, OnDestroy {
     }
     get quoteLoading() {
         return this.cartService.quoteLoading();
+    }
+    get quoteError(): string | null {
+        return this.cartService.quoteError();
     }
     get quoteProblems(): string[] {
         return this.quote?.problems || [];
@@ -203,7 +207,7 @@ export class CartComponent implements OnInit, OnDestroy {
             window.scrollTo(0, 0);
             localStorage.removeItem('karukolpo_checkout_draft');
         }
-        this.cartService.setQuoteWanted(true);
+        this.cartService.setQuoteWanted(CartComponent.QUOTE_OWNER, true);
         this.cartService.handleAbandonedCart();
         this.cartService.fetchQuote(this.checkoutForm.district, this.checkoutForm.phoneNumber, this.appliedCouponCode);
     }
@@ -214,7 +218,7 @@ export class CartComponent implements OnInit, OnDestroy {
             this.draftClearTimer = null;
         }
         this.armAbandonClockIfActive();
-        this.cartService.setQuoteWanted(false);
+        this.cartService.setQuoteWanted(CartComponent.QUOTE_OWNER, false);
     }
 
     onFullNameChange(val: string) {
@@ -316,6 +320,17 @@ export class CartComponent implements OnInit, OnDestroy {
     proceedToPayment() {
         if (this.cartService.isEmpty()) {
             this.messageService.add({ severity: 'warn', summary: 'Cart Empty', detail: 'Add items to cart first' });
+            return;
+        }
+
+        // The amount shown must be the amount charged. A quote that is still loading,
+        // that failed, or that no longer describes the cart cannot be charged.
+        if (!this.cartService.canCheckout()) {
+            this.messageService.add({
+                severity: 'error',
+                summary: 'Pricing Not Ready',
+                detail: this.quoteError || 'Wait for the cart to be priced before checking out.'
+            });
             return;
         }
 
@@ -454,6 +469,14 @@ export class CartComponent implements OnInit, OnDestroy {
     }
 
     async confirmCOD() {
+        if (!this.cartService.canCheckout()) {
+            this.messageService.add({
+                severity: 'error',
+                summary: 'Pricing Not Ready',
+                detail: this.quoteError || 'The cart total is not up to date yet. Please try again.'
+            });
+            return;
+        }
         this.loading.set(true);
         const orderData = this.prepareOrderData('COD');
 
@@ -484,6 +507,15 @@ export class CartComponent implements OnInit, OnDestroy {
     async submitBkashPayment() {
         if (!this.bkashTrxId || !this.bkashPhone) {
             this.messageService.add({ severity: 'error', summary: 'Validation Error', detail: 'Transaction ID and Phone Number are required' });
+            return;
+        }
+
+        if (!this.cartService.canCheckout()) {
+            this.messageService.add({
+                severity: 'error',
+                summary: 'Pricing Not Ready',
+                detail: this.quoteError || 'The cart total is not up to date yet. Please try again.'
+            });
             return;
         }
 

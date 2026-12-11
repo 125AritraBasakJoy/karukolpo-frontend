@@ -50,6 +50,7 @@ import { Order } from '../../models/order.model';
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class HomeCheckoutModalsComponent implements OnDestroy {
+    static readonly QUOTE_OWNER = 'home-checkout-modal';
     checkoutRequested = input(false);
 
     loading = signal<boolean>(false);
@@ -90,6 +91,9 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
     }
     get quoteLoading() {
         return this.cartService.quoteLoading();
+    }
+    get quoteError(): string | null {
+        return this.cartService.quoteError();
     }
     get quoteProblems(): string[] {
         return this.quote?.problems || [];
@@ -161,12 +165,12 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
 
     ngOnDestroy() {
         this.armAbandonClockIfActive();
-        this.cartService.setQuoteWanted(false);
+        this.cartService.setQuoteWanted(HomeCheckoutModalsComponent.QUOTE_OWNER, false);
     }
 
     onCheckoutModalHide() {
         this.displayCheckoutModal = false;
-        this.cartService.setQuoteWanted(false);
+        this.cartService.setQuoteWanted(HomeCheckoutModalsComponent.QUOTE_OWNER, false);
     }
 
     @HostListener('window:beforeunload', ['$event'])
@@ -211,9 +215,10 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
             this.messageService.add({ severity: 'warn', summary: 'Cart is Empty', detail: 'Add items to cart first' });
             return;
         }
-        this.cartService.setQuoteWanted(true);
-        // Refresh cart products before showing checkout to ensure latest price/stock
-        this.cartService.refreshCartProducts();
+        this.cartService.setQuoteWanted(HomeCheckoutModalsComponent.QUOTE_OWNER, true);
+        // The quote is the authority on price and stock; it reports "no longer for sale"
+        // and "only N left". Refreshing every cart line separately cost one request per
+        // line and bought nothing (B7).
         this.cartService.fetchQuote(this.checkoutForm.district, this.checkoutForm.phoneNumber, this.appliedCouponCode);
 
         // Reset payment method to default to ensure modal logic works
@@ -257,6 +262,18 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
     }
 
     placeOrder() {
+        // The amount shown must be the amount charged. A quote that is still loading,
+        // that failed, or that no longer describes the cart cannot be charged.
+        if (!this.cartService.canCheckout()) {
+            this.messageService.add({
+                life: 2000,
+                severity: 'error',
+                summary: 'Pricing Not Ready',
+                detail: this.quoteError || 'Wait for the cart to be priced before placing the order.'
+            });
+            return;
+        }
+
         if (this.quoteProblems.length > 0) {
             this.messageService.add({
                 severity: 'error',
@@ -285,7 +302,7 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
 
         // Close the checkout modal and open the payment selection modal
         this.displayCheckoutModal = false;
-        this.cartService.setQuoteWanted(false);
+        this.cartService.setQuoteWanted(HomeCheckoutModalsComponent.QUOTE_OWNER, false);
         this.displayOrderSuccessModal = true;
         this.journeyService.track('begin_checkout');
         this.selectedPaymentMethod = null;
@@ -412,6 +429,10 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
     }
 
     async confirmCOD() {
+        if (!this.cartService.canCheckout()) {
+            this.showError(this.quoteError || 'The cart total is not up to date yet. Please try again.');
+            return;
+        }
         this.loading.set(true);
         const orderData = this.prepareOrderData('COD');
 
@@ -454,6 +475,11 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
         const cleanTrx = this.bkashTrxId.toUpperCase().trim();
         if (!/^[A-Z0-9]{10}$/.test(cleanTrx)) {
             this.showError('bKash Transaction ID must be exactly 10 alphanumeric characters (e.g. BL99K7M80J)');
+            return;
+        }
+
+        if (!this.cartService.canCheckout()) {
+            this.showError(this.quoteError || 'The cart total is not up to date yet. Please try again.');
             return;
         }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, EMPTY } from 'rxjs';
+import { map, expand, reduce } from 'rxjs/operators';
 import { ApiService } from '../api/api.service';
 import { OUT_SALES_API } from './out-sales.api';
 import { OrderService } from '../order/order.service';
@@ -61,10 +61,10 @@ export class OutSalesService {
     ) { }
 
     /**
-     * List offline sales, newest first, paginated.
-     * Optional status and fulfillment query filters.
-     * GET /admin/sales?skip&limit[&status=...][&fulfillment=...]
-     */
+      * List offline sales, newest first, paginated.
+      * Optional status and fulfillment query filters.
+      * GET /admin/sales?skip&limit[&status=...][&fulfillment=...]
+      */
     listSales(skip = 0, limit = 100, status?: string, fulfillment?: string): Observable<Order[]> {
         let url = `${OUT_SALES_API.LIST}?skip=${skip}&limit=${limit}`;
         if (status) {
@@ -77,6 +77,21 @@ export class OutSalesService {
             map(sales => sales.map(sale => this.orderService.mapBackendOrder(sale)))
         );
     }
+
+    /**
+      * Get all offline sales, paging 200 at a time until exhausted.
+      */
+    getAllSales(status?: string, fulfillment?: string): Observable<Order[]> {
+        const PAGE = 200;
+        return this.listSales(0, PAGE, status, fulfillment).pipe(
+            expand((batch, i) => batch.length === PAGE
+                ? this.listSales((i + 1) * PAGE, PAGE, status, fulfillment)
+                : EMPTY
+            ),
+            reduce((all, batch) => all.concat(batch), [] as Order[])
+        );
+    }
+
 
     /**
      * Record an offline sale.

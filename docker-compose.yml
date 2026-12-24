@@ -1,0 +1,14 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: karukolpo-frontend:prod
+    init: true
+    ports:
+      - "0.0.0.0:4200:4200"
+    environment:
+      - BACKEND_URL=${BACKEND_URL:-host.docker.internal:8000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped

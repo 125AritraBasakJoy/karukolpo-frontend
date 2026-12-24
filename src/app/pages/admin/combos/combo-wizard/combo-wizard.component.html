@@ -140,7 +140,7 @@
               <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">
                 Product #{{ i + 1 }}
               </label>
-              <p-dropdown [options]="getRowDropdownOptions(i)"
+              <p-select [options]="getRowDropdownOptions(i)"
                           [(ngModel)]="row.product"
                           optionLabel="name"
                           dataKey="id"
@@ -167,7 +167,7 @@
                     </span>
                   </div>
                 </ng-template>
-              </p-dropdown>
+              </p-select>
             </div>
 
             <!-- Quantity Stepper -->
@@ -219,11 +219,11 @@
         <div class="p-3 border-round-xl border-1 border-white-alpha-10 surface-card">
           <span class="font-bold text-white text-sm block mb-2">Import from Category</span>
           <div class="flex flex-column sm:flex-row align-items-center gap-2">
-            <p-dropdown [options]="categories()" [(ngModel)]="selectedCategoryForPool" optionLabel="name"
+            <p-select [options]="categories()" [(ngModel)]="selectedCategoryForPool" optionLabel="name"
                         placeholder="Select a category..."
                         appendTo="body"
                         panelStyleClass="admin-dropdown-panel"
-                        styleClass="w-full sm:w-20rem"></p-dropdown>
+                        styleClass="w-full sm:w-20rem"></p-select>
             <button pButton label="Add All from Category" icon="pi pi-download"
                     class="premium-btn-secondary p-button-sm w-full sm:w-auto"
                     [loading]="categoryImportLoading"
@@ -236,7 +236,7 @@
         <!-- Add Individual Product to Pool -->
         <div class="p-3 border-round-xl border-1 border-white-alpha-10 surface-card">
           <span class="font-bold text-white text-sm block mb-2">Add Product to Pool ({{ poolProducts.length }}/50)</span>
-          <p-dropdown [options]="getPoolDropdownOptions()"
+          <p-select [options]="getPoolDropdownOptions()"
                       (onChange)="onPoolProductSelected($event)"
                       optionLabel="name"
                       dataKey="id"
@@ -262,7 +262,7 @@
                 </span>
               </div>
             </ng-template>
-          </p-dropdown>
+          </p-select>
         </div>
 
         <!-- Pool Products Grid -->
@@ -366,17 +366,17 @@
             <label class="block text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">
               Start Date (Optional, 12h AM/PM)
             </label>
-            <p-calendar [(ngModel)]="startsAt" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" appendTo="body"
+            <p-datepicker [(ngModel)]="startsAt" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" appendTo="body"
                         panelStyleClass="admin-calendar-panel" placeholder="Starts immediately if blank"
-                        styleClass="w-full admin-calendar"></p-calendar>
+                        styleClass="w-full admin-calendar"></p-datepicker>
           </div>
           <div class="col-12 sm:col-6">
             <label class="block text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">
               End Date (Optional, 12h AM/PM)
             </label>
-            <p-calendar [(ngModel)]="endsAt" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" appendTo="body"
+            <p-datepicker [(ngModel)]="endsAt" [showTime]="true" [hourFormat]="'12'" [showIcon]="true" appendTo="body"
                         panelStyleClass="admin-calendar-panel" placeholder="Runs indefinitely if blank"
-                        styleClass="w-full admin-calendar"></p-calendar>
+                        styleClass="w-full admin-calendar"></p-datepicker>
           </div>
         </div>
 

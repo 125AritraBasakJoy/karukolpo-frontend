@@ -114,17 +114,17 @@
 
       <!-- Quick Filter Dropdowns (Desktop / Tablet >= 768px) -->
       <div class="filter-dropdowns hidden md:flex flex-wrap align-items-center gap-2">
-        <p-dropdown [options]="priceRangeOptions" [ngModel]="selectedPriceRange()"
+        <p-select [options]="priceRangeOptions" [ngModel]="selectedPriceRange()"
                     (ngModelChange)="onPriceRangeChange($event)" optionLabel="label" optionValue="value"
-                    appendTo="body" styleClass="compact-filter-dropdown"></p-dropdown>
+                    appendTo="body" styleClass="compact-filter-dropdown"></p-select>
 
-        <p-dropdown [options]="availabilityOptions" [ngModel]="selectedAvailability()"
+        <p-select [options]="availabilityOptions" [ngModel]="selectedAvailability()"
                     (ngModelChange)="setAvailability($event)" optionLabel="label" optionValue="value"
-                    appendTo="body" styleClass="compact-filter-dropdown"></p-dropdown>
+                    appendTo="body" styleClass="compact-filter-dropdown"></p-select>
 
-        <p-dropdown [options]="sortOptions" [ngModel]="sortOrder()"
+        <p-select [options]="sortOptions" [ngModel]="sortOrder()"
                     (ngModelChange)="onSortChange($event)" optionLabel="label" optionValue="value"
-                    appendTo="body" styleClass="compact-filter-dropdown"></p-dropdown>
+                    appendTo="body" styleClass="compact-filter-dropdown"></p-select>
 
         <button *ngIf="hasActiveFilters()" type="button" class="clear-filters-btn" (click)="clearFilters()" title="Reset Filters">
           <i class="pi pi-filter-slash"></i>
@@ -275,31 +275,31 @@
     <div class="mobile-sheet-content py-2">
       <div class="field mb-3">
         <label class="block font-semibold text-sm mb-2 text-800">Category</label>
-        <p-dropdown [options]="categories()" [ngModel]="draftCategoryId()"
+        <p-select [options]="categories()" [ngModel]="draftCategoryId()"
                     (ngModelChange)="draftCategoryId.set($event)" optionLabel="name" optionValue="id"
                     [showClear]="true" appendTo="body" placeholder="All Categories"
-                    styleClass="w-full full-filter-dropdown"></p-dropdown>
+                    styleClass="w-full full-filter-dropdown"></p-select>
       </div>
 
       <div class="field mb-3">
         <label class="block font-semibold text-sm mb-2 text-800">Price Range</label>
-        <p-dropdown [options]="priceRangeOptions" [ngModel]="draftPriceRange()"
+        <p-select [options]="priceRangeOptions" [ngModel]="draftPriceRange()"
                     (ngModelChange)="draftPriceRange.set($event)" optionLabel="label" optionValue="value"
-                    appendTo="body" styleClass="w-full full-filter-dropdown"></p-dropdown>
+                    appendTo="body" styleClass="w-full full-filter-dropdown"></p-select>
       </div>
 
       <div class="field mb-3">
         <label class="block font-semibold text-sm mb-2 text-800">Availability</label>
-        <p-dropdown [options]="availabilityOptions" [ngModel]="draftAvailability()"
+        <p-select [options]="availabilityOptions" [ngModel]="draftAvailability()"
                     (ngModelChange)="draftAvailability.set($event)" optionLabel="label" optionValue="value"
-                    appendTo="body" styleClass="w-full full-filter-dropdown"></p-dropdown>
+                    appendTo="body" styleClass="w-full full-filter-dropdown"></p-select>
       </div>
 
       <div class="field mb-2">
         <label class="block font-semibold text-sm mb-2 text-800">Sort By</label>
-        <p-dropdown [options]="sortOptions" [ngModel]="draftSortOrder()"
+        <p-select [options]="sortOptions" [ngModel]="draftSortOrder()"
                     (ngModelChange)="draftSortOrder.set($event)" optionLabel="label" optionValue="value"
-                    appendTo="body" styleClass="w-full full-filter-dropdown"></p-dropdown>
+                    appendTo="body" styleClass="w-full full-filter-dropdown"></p-select>
       </div>
     </div>
 

@@ -14,7 +14,7 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
 import { TooltipModule } from 'primeng/tooltip';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { DividerModule } from 'primeng/divider';
 import { DrawerModule } from 'primeng/drawer';
@@ -33,7 +33,7 @@ import { ProductCardComponent } from '../../components/product-card/product-card
         TagModule,
         SkeletonModule,
         ToastModule,
-        DropdownModule,
+        SelectModule,
         InputTextModule,
         DividerModule,
         DrawerModule,

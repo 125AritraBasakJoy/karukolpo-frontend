@@ -6,7 +6,7 @@ import { MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { RadioButtonModule } from 'primeng/radiobutton';
 
 @Component({
@@ -18,7 +18,7 @@ import { RadioButtonModule } from 'primeng/radiobutton';
         DialogModule,
         ButtonModule,
         InputNumberModule,
-        DropdownModule,
+        SelectModule,
         RadioButtonModule
     ],
     templateUrl: './inventory-modal.component.html'

@@ -35,14 +35,14 @@
     background: rgba(59, 130, 246, 0.05) !important;
   }
 
-  ::ng-deep .p-dropdown-label {
+  ::ng-deep .p-select-label {
     color: #f8fafc !important;
     font-size: 0.875rem;
     font-weight: 500;
     padding: 0.5rem 0.75rem;
   }
 
-  ::ng-deep .p-dropdown-trigger {
+  ::ng-deep .p-select-dropdown {
     color: #94a3b8;
   }
 }
@@ -493,7 +493,7 @@
   .p-paginator-rpp-dropdown,
   .p-paginator-rpp-options,
   .p-select,
-  .p-dropdown {
+  .p-select {
     position: relative !important;
 
     .p-overlay {
@@ -513,7 +513,7 @@
 
       .p-select-overlay,
       .p-select-panel,
-      .p-dropdown-panel {
+      .p-select-overlay {
         transform-origin: bottom center !important;
         box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
       }
@@ -521,7 +521,7 @@
 
     .p-select-overlay,
     .p-select-panel,
-    .p-dropdown-panel {
+    .p-select-overlay {
       top: auto !important;
       bottom: calc(100% + 6px) !important;
       left: 0 !important;

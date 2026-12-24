@@ -11,7 +11,7 @@ import { Category } from '../../models/category.model';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { DrawerModule } from 'primeng/drawer';
 import { PaginatorModule } from 'primeng/paginator';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
@@ -25,7 +25,7 @@ import { ProductCardComponent } from '../../components/product-card/product-card
         ButtonModule,
         SkeletonModule,
         ToastModule,
-        DropdownModule,
+        SelectModule,
         DrawerModule,
         PaginatorModule,
         RouterLink,

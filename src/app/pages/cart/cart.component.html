@@ -229,18 +229,18 @@
               <!-- District Dropdown -->
               <div class="col-12 md:col-6 field mb-3">
                 <label for="cart_district" class="form-field-label">District <span class="req">*</span></label>
-                <p-dropdown inputId="cart_district" [options]="districts" optionLabel="name" optionValue="name"
+                <p-select inputId="cart_district" [options]="districts" optionLabel="name" optionValue="name"
                             [(ngModel)]="checkoutForm.district" (onChange)="onDistrictChange($event)"
                             placeholder="Select District" appendTo="body" [filter]="true" filterBy="name"
-                            styleClass="artisan-dropdown w-full"></p-dropdown>
+                            styleClass="artisan-dropdown w-full"></p-select>
               </div>
 
               <!-- Thana / SubDistrict Dropdown -->
               <div class="col-12 md:col-6 field mb-3">
                 <label for="cart_subdistrict" class="form-field-label">Thana / Upazila <span class="req" *ngIf="subDistricts.length > 0">*</span></label>
-                <p-dropdown inputId="cart_subdistrict" [options]="subDistricts" [(ngModel)]="checkoutForm.subDistrict"
+                <p-select inputId="cart_subdistrict" [options]="subDistricts" [(ngModel)]="checkoutForm.subDistrict"
                             (onChange)="saveFormState()" placeholder="Select Thana" [disabled]="!subDistricts.length"
-                            appendTo="body" [filter]="true" styleClass="artisan-dropdown w-full"></p-dropdown>
+                            appendTo="body" [filter]="true" styleClass="artisan-dropdown w-full"></p-select>
               </div>
 
               <!-- Postal Code -->

@@ -6,7 +6,7 @@ import { CardModule } from 'primeng/card';
 import { ButtonModule } from 'primeng/button';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TextareaModule } from 'primeng/textarea';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { ToastModule } from 'primeng/toast';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ConfirmationService, MessageService } from 'primeng/api';
@@ -27,7 +27,7 @@ import { SiteNoticeComponent } from '../../../components/site-notice/site-notice
     ButtonModule,
     ToggleSwitchModule,
     TextareaModule,
-    CalendarModule,
+    DatePickerModule,
     ToastModule,
     ConfirmDialogModule,
     SiteNoticeComponent

@@ -10,12 +10,12 @@ import { InputTextModule } from 'primeng/inputtext';
 import { EditorModule } from 'primeng/editor';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { CalendarModule, Calendar } from 'primeng/calendar';
+import { DatePickerModule, DatePicker } from 'primeng/datepicker';
 import { TooltipModule } from 'primeng/tooltip';
 import { Product, ProductImage } from '../../../../models/product.model';
 import { firstValueFrom, forkJoin, of, Subject } from 'rxjs';
@@ -34,12 +34,12 @@ import { SlugService, SlugSuggestionResponse, isValidBackendSlug, slugifyLocal }
         EditorModule,
         InputNumberModule,
         MultiSelectModule,
-        DropdownModule,
+        SelectModule,
         ButtonModule,
         ToastModule,
         TagModule,
         ProgressSpinnerModule,
-        CalendarModule,
+        DatePickerModule,
         ValidationMessageComponent,
         TooltipModule
     ],
@@ -48,7 +48,7 @@ import { SlugService, SlugSuggestionResponse, isValidBackendSlug, slugifyLocal }
     styleUrls: ['./edit-product.component.scss']
 })
 export class EditProductComponent implements OnInit, OnDestroy {
-    @ViewChildren(Calendar) calendars!: QueryList<Calendar>;
+    @ViewChildren(DatePicker) calendars!: QueryList<DatePicker>;
     private scrollListener: any;
 
     productId: string | null = null;

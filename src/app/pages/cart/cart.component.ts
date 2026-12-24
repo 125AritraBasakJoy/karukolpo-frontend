@@ -6,7 +6,7 @@ import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { DialogModule } from 'primeng/dialog';
 import { ToastModule } from 'primeng/toast';
 import { TagModule } from 'primeng/tag';
@@ -30,7 +30,7 @@ import { BundlePickerComponent } from '../../components/bundle-picker/bundle-pic
         ButtonModule,
         InputTextModule,
         TextareaModule,
-        DropdownModule,
+        SelectModule,
         DialogModule,
         ToastModule,
         TagModule,

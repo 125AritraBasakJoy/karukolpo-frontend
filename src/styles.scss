@@ -182,7 +182,7 @@ html.dark-mode {
 /* Explicit Overrides for PrimeNG v18 Overlays */
 .p-select-overlay,
 .p-select-panel,
-.p-dropdown-panel {
+.p-select-overlay {
     background: var(--surface-card) !important;
     border: 1px solid var(--surface-border) !important;
     box-shadow: var(--card-shadow-hover) !important;
@@ -194,12 +194,12 @@ html.dark-mode {
 }
 
 .p-select-items-wrapper,
-.p-dropdown-items-wrapper {
+.p-select-list-wrapper {
     background: transparent !important;
 }
 
 .p-select-option,
-.p-dropdown-item {
+.p-select-option {
     margin: 2px 0 !important;
     padding: 0.75rem 1rem !important;
     border-radius: 8px !important;
@@ -223,14 +223,14 @@ html.dark-mode {
 
 /* Filter Input Styling */
 .p-select-filter-container,
-.p-dropdown-header {
+.p-select-header {
     background: transparent !important;
     padding: 0.5rem !important;
     border-bottom: 1px solid var(--surface-border) !important;
     margin-bottom: 0.5rem !important;
 
     .p-select-filter,
-    .p-dropdown-filter {
+    .p-select-filter {
         background: var(--surface-ground) !important;
         border: 1px solid var(--surface-border) !important;
         border-radius: 8px !important;
@@ -244,7 +244,7 @@ html.dark-mode {
     }
 
     .p-select-filter-icon,
-    .p-dropdown-filter-icon {
+    .p-select-filter-icon {
         color: var(--text-color-secondary) !important;
     }
 }
@@ -434,7 +434,7 @@ textarea,
 }
 
 .p-select,
-.p-dropdown {
+.p-select {
     background: var(--surface-card) !important;
     border: 1px solid var(--surface-border) !important;
     border-radius: 12px !important;
@@ -444,7 +444,7 @@ textarea,
     align-items: center;
 
     .p-select-label,
-    .p-dropdown-label {
+    .p-select-label {
         padding: 0.95rem 1.25rem !important;
         background: transparent !important;
         border: none !important;
@@ -456,7 +456,7 @@ textarea,
     }
 
     .p-select-trigger,
-    .p-dropdown-trigger {
+    .p-select-dropdown {
         width: 3rem !important;
         color: var(--text-color-secondary) !important;
     }
@@ -529,7 +529,7 @@ textarea,
 .ng-dirty.ng-invalid:not(form),
 .p-inputtext.ng-dirty.ng-invalid,
 .p-select.ng-dirty.ng-invalid,
-.p-dropdown.ng-dirty.ng-invalid,
+.p-select.ng-dirty.ng-invalid,
 .p-inputtextarea.ng-dirty.ng-invalid {
     border-color: #ef4444 !important;
     box-shadow: 0 0 0 1px #ef4444 !important;
@@ -2187,7 +2187,7 @@ html.dark-mode .premium-product-card {
 .p-multiselect-overlay,
 .p-multiselect-panel,
 .premium-multiselect-panel,
-.p-dropdown-panel {
+.p-select-overlay {
     background: #FFFFFF !important;
     border: 1px solid #EDE4D8 !important;
     border-radius: 14px !important;
@@ -2199,7 +2199,7 @@ html.dark-mode .premium-product-card {
 
     /* Panel Header */
     .p-multiselect-header,
-    .p-dropdown-header {
+    .p-select-header {
         background: #FAF7F2 !important;
         border-bottom: 1px solid #EDE4D8 !important;
         padding: 0.75rem 1rem !important;
@@ -2210,7 +2210,7 @@ html.dark-mode .premium-product-card {
         border-top-right-radius: 14px !important;
 
         .p-multiselect-filter-container,
-        .p-dropdown-filter-container {
+        .p-select-filter-container {
             position: relative !important;
             flex: 1 !important;
             width: 100% !important;
@@ -2218,7 +2218,7 @@ html.dark-mode .premium-product-card {
             input,
             .p-inputtext,
             .p-multiselect-filter,
-            .p-dropdown-filter,
+            .p-select-filter,
             .p-iconfield .p-inputtext,
             .p-iconfield input {
                 background: #FFFFFF !important;
@@ -2239,7 +2239,7 @@ html.dark-mode .premium-product-card {
 
             .p-inputicon,
             .p-multiselect-filter-icon,
-            .p-dropdown-filter-icon {
+            .p-select-filter-icon {
                 color: #8C7E72 !important;
             }
         }
@@ -2255,10 +2255,10 @@ html.dark-mode .premium-product-card {
 
     .p-multiselect-list,
     .p-multiselect-items,
-    .p-dropdown-items {
+    .p-select-list {
         .p-multiselect-option,
         .p-multiselect-item,
-        .p-dropdown-item {
+        .p-select-option {
             color: #26221F !important;
 
             &:not(.p-multiselect-option-selected):not(.p-highlight):hover,
@@ -2277,7 +2277,7 @@ html.dark-mode .premium-product-card {
         }
 
         .p-multiselect-empty-message,
-        .p-dropdown-empty-message {
+        .p-select-empty-message {
             color: #8C7E72 !important;
         }
     }
@@ -2290,7 +2290,7 @@ html.dark-mode {
     .p-multiselect-overlay,
     .p-multiselect-panel,
     .premium-multiselect-panel,
-    .p-dropdown-panel {
+    .p-select-overlay {
         background: #0f172a !important; /* Solid Slate 900 */
         border: 1px solid rgba(255, 255, 255, 0.12) !important;
         border-radius: 16px !important;
@@ -2302,7 +2302,7 @@ html.dark-mode {
 
         .p-select-header,
         .p-multiselect-header,
-        .p-dropdown-header {
+        .p-select-header {
             background: rgba(30, 41, 59, 0.85) !important;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
             padding: 0.75rem 1rem !important;
@@ -2315,7 +2315,7 @@ html.dark-mode {
         /* Filter Search Input */
         .p-select-filter-container,
         .p-multiselect-filter-container,
-        .p-dropdown-filter-container {
+        .p-select-filter-container {
             position: relative !important;
             flex: 1 !important;
             margin-right: 0 !important;
@@ -2332,7 +2332,7 @@ html.dark-mode {
             .p-inputtext,
             .p-select-filter,
             .p-multiselect-filter,
-            .p-dropdown-filter,
+            .p-select-filter,
             .p-iconfield .p-inputtext,
             .p-iconfield input {
                 background: rgba(15, 23, 42, 0.85) !important;
@@ -2385,7 +2385,7 @@ html.dark-mode {
             /* Inner icon / svg inside .p-inputicon */
             .p-inputicon .p-select-filter-icon,
             .p-inputicon .p-multiselect-filter-icon,
-            .p-inputicon .p-dropdown-filter-icon,
+            .p-inputicon .p-select-filter-icon,
             .p-inputicon svg,
             .p-inputicon .p-icon {
                 position: static !important;
@@ -2406,7 +2406,7 @@ html.dark-mode {
             /* Standalone icon fallback (when not wrapped in .p-inputicon) */
             :not(.p-inputicon) > .p-select-filter-icon,
             :not(.p-inputicon) > .p-multiselect-filter-icon,
-            :not(.p-inputicon) > .p-dropdown-filter-icon {
+            :not(.p-inputicon) > .p-select-filter-icon {
                 position: absolute !important;
                 left: 0.5rem !important;
                 right: auto !important;
@@ -2451,7 +2451,7 @@ html.dark-mode {
     .p-select-items-wrapper,
     .p-multiselect-list-container,
     .p-multiselect-items-wrapper,
-    .p-dropdown-items-wrapper {
+    .p-select-list-wrapper {
         padding: 0.5rem !important;
         max-height: 260px !important;
         overflow-y: auto !important;
@@ -2490,7 +2490,7 @@ html.dark-mode {
     .p-select-items,
     .p-multiselect-list,
     .p-multiselect-items,
-    .p-dropdown-items {
+    .p-select-list {
         padding: 0 !important;
         margin: 0 !important;
         list-style: none !important;
@@ -2498,7 +2498,7 @@ html.dark-mode {
         .p-select-option,
         .p-multiselect-option,
         .p-multiselect-item,
-        .p-dropdown-item {
+        .p-select-option {
             padding: 0.65rem 0.85rem !important;
             margin: 2px 0 !important;
             border-radius: 10px !important;
@@ -2545,7 +2545,7 @@ html.dark-mode {
 
         .p-select-empty-message,
         .p-multiselect-empty-message,
-        .p-dropdown-empty-message {
+        .p-select-empty-message {
             color: #64748b !important;
             padding: 1.25rem 1rem !important;
             text-align: center !important;
@@ -2555,7 +2555,7 @@ html.dark-mode {
 
     /* Standalone Select / Dropdown Option dark-mode safety override */
     .p-select-option,
-    .p-dropdown-item {
+    .p-select-option {
         color: #e2e8f0 !important;
 
         &:not(.p-select-option-selected):not(.p-multiselect-option-selected):not(.p-highlight):not([data-p-selected="true"]):not([data-p-highlight="true"]):hover,
@@ -2730,11 +2730,11 @@ input[type="radio"].artisan-radio {
 
 /* MultiSelect & Dropdown Filter Search Input Text Padding (ensures typed text never overlaps search icon) */
 .p-multiselect-filter,
-.p-dropdown-filter,
+.p-select-filter,
 .p-multiselect-filter-container input,
-.p-dropdown-filter-container input,
+.p-select-filter-container input,
 .p-iconfield:has(.p-multiselect-filter-icon) .p-inputtext,
-.p-iconfield:has(.p-dropdown-filter-icon) .p-inputtext,
+.p-iconfield:has(.p-select-filter-icon) .p-inputtext,
 .p-multiselect-panel .p-multiselect-header .p-multiselect-filter-container .p-inputtext,
 .p-multiselect-overlay .p-multiselect-header .p-multiselect-filter-container .p-inputtext {
     padding-left: 2rem !important;
@@ -2870,7 +2870,7 @@ html.dark-mode {
     .p-paginator-rpp-dropdown,
     .p-paginator-rpp-options,
     .p-select,
-    .p-dropdown {
+    .p-select {
         display: none !important;
     }
 
@@ -2970,7 +2970,7 @@ html.dark-mode {
     .p-paginator-rpp-dropdown,
     .p-paginator-rpp-options,
     .p-select,
-    .p-dropdown {
+    .p-select {
         position: relative !important;
 
         .p-overlay {
@@ -2990,14 +2990,14 @@ html.dark-mode {
 
             .p-select-overlay,
             .p-select-panel,
-            .p-dropdown-panel {
+            .p-select-overlay {
                 transform-origin: bottom center !important;
             }
         }
 
         .p-select-overlay,
         .p-select-panel,
-        .p-dropdown-panel {
+        .p-select-overlay {
             top: auto !important;
             bottom: calc(100% + 6px) !important;
             left: 0 !important;
@@ -3016,13 +3016,13 @@ html.dark-mode {
     .p-paginator-rpp-dropdown,
     .p-paginator-rpp-options,
     .p-select,
-    .p-dropdown {
+    .p-select {
         .p-overlay .p-select-overlay,
         .p-overlay .p-select-panel,
-        .p-overlay .p-dropdown-panel,
+        .p-overlay .p-select-overlay,
         .p-select-overlay,
         .p-select-panel,
-        .p-dropdown-panel {
+        .p-select-overlay {
             box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.1) !important;
         }
     }
@@ -3936,9 +3936,9 @@ html.dark-mode {
 }
 
 /* ── Premium Date & Time Picker System (Matches Reference Input & Panel Design) ── */
-.premium-calendar.p-calendar,
 .premium-calendar.p-datepicker,
-.premium-calendar .p-calendar,
+.premium-calendar.p-datepicker,
+.premium-calendar .p-datepicker,
 .premium-calendar .p-datepicker {
     width: 100% !important;
     font-family: inherit !important;
@@ -3986,7 +3986,7 @@ html.dark-mode {
 
     .p-datepicker-trigger,
     .p-datepicker-dropdown,
-    .p-calendar-button,
+    .p-datepicker-button,
     button {
         background: transparent !important;
         border: none !important;
@@ -4365,20 +4365,20 @@ app-edit-product .premium-editor .ql-editor {
 
 /* Admin Add-Product Discount Dropdown Panel - Theme Alignment */
 .add-product-discount-panel.p-select-overlay,
-.add-product-discount-panel.p-dropdown-panel {
+.add-product-discount-panel.p-select-overlay {
     background: #0f172a !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5) !important;
     border-radius: 12px !important;
 
     .p-select-list,
-    .p-dropdown-items {
+    .p-select-list {
         padding: 0.4rem !important;
         background: transparent !important;
     }
 
     .p-select-option,
-    .p-dropdown-item {
+    .p-select-option {
         color: #94a3b8 !important;
         background: transparent !important;
         border-radius: 8px !important;

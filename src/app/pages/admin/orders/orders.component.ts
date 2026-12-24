@@ -18,7 +18,7 @@ import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TooltipModule } from 'primeng/tooltip';
 import { InputTextModule } from 'primeng/inputtext';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { FormsModule } from '@angular/forms';
 import { forkJoin, of, Observable } from 'rxjs';
@@ -48,7 +48,7 @@ import { BundlePickerComponent } from '../../../components/bundle-picker/bundle-
     ProgressSpinnerModule,
     TooltipModule,
     InputTextModule,
-    DropdownModule,
+    SelectModule,
     InputNumberModule,
     FormsModule,
     ConfirmDialogModule,

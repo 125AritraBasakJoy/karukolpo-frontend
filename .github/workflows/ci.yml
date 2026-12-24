@@ -1,30 +1,175 @@
-name: Angular CI
+name: Production CI/CD Pipeline
 
 on:
   push:
-    branches: [ main, master, develop, dev ]
+    branches: [ main, master, develop, dev, 'feat/**' ]
   pull_request:
     branches: [ main, master, develop, dev ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
-  build:
+  quality:
+    name: Typecheck & Security Audit
     runs-on: ubuntu-latest
 
-    strategy:
-      matrix:
-        node-version: [20.x]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run TypeScript typecheck
+        id: typecheck
+        run: npm run typecheck
+
+      - name: Run npm security audit (high/critical)
+        id: audit
+        continue-on-error: true
+        run: npm audit --audit-level=high --omit=dev
+
+      - name: Publish Quality Step Summary
+        if: always()
+        run: |
+          {
+            echo "## 🔍 Code Quality & Security"
+            echo ""
+            echo "| Check | Status |"
+            echo "| :--- | :---: |"
+            echo "| TypeScript Typecheck (\`npm run typecheck\`) | ${{ steps.typecheck.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |"
+            echo "| Security Audit (\`npm audit --audit-level=high\`) | ${{ steps.audit.outcome == 'success' && '✅ Clean' || '⚠️ Advisories Found' }} |"
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  test-and-coverage:
+    name: Unit Tests & 100% Coverage Gate
+    runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
-      with:
-        node-version: ${{ matrix.node-version }}
-        cache: 'npm'
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: npm ci --legacy-peer-deps
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
 
-    - name: Build
-      run: npm run build -- --configuration production
+      - name: Run Karma unit tests with 100% coverage gate
+        id: test
+        run: npm run test:ci
+
+      - name: Publish Coverage Dashboard to Step Summary
+        if: always()
+        run: |
+          if [ -f coverage/ci-summary.md ]; then
+            cat coverage/ci-summary.md >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "## ❌ Unit Tests Failed Before Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload HTML Coverage Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/karukolpo-frontend
+          retention-days: 14
+
+      - name: Post or Update PR Coverage Comment
+        if: always() && github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const summaryFile = 'coverage/ci-summary.md';
+            const body = fs.existsSync(summaryFile)
+              ? fs.readFileSync(summaryFile, 'utf8')
+              : '## ❌ Unit Tests Failed\nCheck the workflow logs for details.';
+            const marker = '<!-- karukolpo-coverage-comment -->';
+            const fullBody = `${marker}\n${body}`;
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: fullBody,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: fullBody,
+              });
+            }
+
+  build:
+    name: Production Build & Bundle Check
+    runs-on: ubuntu-latest
+    needs: [quality, test-and-coverage]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Build production bundle
+        run: npm run build -- --configuration production
+
+      - name: Publish Bundle Size Summary
+        if: always()
+        run: |
+          {
+            echo "## 📦 Production Build Summary"
+            echo ""
+            if [ -d dist/karukolpo-frontend/browser ]; then
+              TOTAL_SIZE=$(du -sh dist/karukolpo-frontend/browser | cut -f1)
+              echo "**Total Browser Bundle:** \`$TOTAL_SIZE\`"
+              echo ""
+              echo "| Top Output Files | Size |"
+              echo "| :--- | ---: |"
+              ls -lhS dist/karukolpo-frontend/browser/*.js dist/karukolpo-frontend/browser/*.css 2>/dev/null | head -n 10 | awk '{print "| `" $9 "` | " $5 " |"}'
+            else
+              echo "❌ Production build directory not found."
+            fi
+            echo ""
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Production Dist Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: karukolpo-dist
+          path: dist/karukolpo-frontend/browser
+          retention-days: 7

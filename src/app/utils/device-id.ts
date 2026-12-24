@@ -11,8 +11,8 @@ function generateDeviceId(): string {
   });
 }
 
-export function getDeviceId(): string {
-  if (typeof window === 'undefined') {
+export function getDeviceId(isBrowser = typeof window !== 'undefined'): string {
+  if (!isBrowser) {
     return generateDeviceId();
   }
   let deviceId = localStorage.getItem(DEVICE_ID_KEY);

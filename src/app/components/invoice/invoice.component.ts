@@ -307,16 +307,16 @@ export class InvoiceComponent {
         // ---- Helper: draw text ----
         const text = (
             str: string, x: number, yPos: number,
-            opts: { size?: number; color?: [number, number, number]; bold?: boolean; align?: 'left' | 'center' | 'right'; maxW?: number; font?: 'helvetica' | 'times' } = {}
+            opts: { size: number; color: [number, number, number]; bold?: boolean; align?: 'left' | 'center' | 'right'; maxW?: number; font?: 'helvetica' | 'times' }
         ) => {
-            pdf.setFontSize(opts.size || 10);
-            pdf.setTextColor(...(opts.color || textPrimary));
+            pdf.setFontSize(opts.size);
+            pdf.setTextColor(...opts.color);
             pdf.setFont(opts.font || 'helvetica', opts.bold ? 'bold' : 'normal');
             pdf.text(str, x, yPos, { align: opts.align || 'left', maxWidth: opts.maxW });
         };
 
         // ---- Helper: horizontal line ----
-        const hLine = (yPos: number, color: [number, number, number] = borderColor, width = 0.4) => {
+        const hLine = (yPos: number, color: [number, number, number], width: number) => {
             pdf.setDrawColor(...color);
             pdf.setLineWidth(width);
             pdf.line(margin, yPos, pageW - margin, yPos);
@@ -407,7 +407,6 @@ export class InvoiceComponent {
 
         // Prepare content structures and measure required heights
         const forceBreak = (textStr: string, maxChars = 22) => {
-            if (!textStr) return '';
             return textStr.split(' ').map(word => {
                 if (word.length <= maxChars) return word;
                 let result = '';

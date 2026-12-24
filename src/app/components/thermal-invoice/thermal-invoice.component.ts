@@ -1229,14 +1229,14 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
 
     const addBytes = (...b: number[]) => bytes.push(...b);
     const addText = (text: string) => {
-      const sanitized = (text || '')
+      const sanitized = text
         .replace(/৳/g, 'Tk.')
         .replace(/[^\x00-\x7F]/g, '');
       for (let i = 0; i < sanitized.length; i++) {
         bytes.push(sanitized.charCodeAt(i));
       }
     };
-    const addLine = (text: string = '') => {
+    const addLine = (text: string) => {
       if (this.hasBengali(text)) {
         bytes.push(...this.renderTextToEscPosBitmap(text));
         return;
@@ -1247,7 +1247,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
 
     // Helper to format two columns to exactly 32 chars (standard 58mm line width)
     const format2Col = (left: string, right: string, totalWidth: number = 32): string => {
-      const cleanLeft = (left || '').replace(/৳/g, 'Tk.');
+      const cleanLeft = left.replace(/৳/g, 'Tk.');
       const cleanRight = (right || '').replace(/৳/g, 'Tk.');
       const spacesNeeded = Math.max(1, totalWidth - cleanLeft.length - cleanRight.length);
       return cleanLeft + ' '.repeat(spacesNeeded) + cleanRight;

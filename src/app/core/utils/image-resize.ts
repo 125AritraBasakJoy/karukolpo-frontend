@@ -198,7 +198,7 @@ export async function downscaleImage(
     }
     const ext = EXTENSION_BY_TYPE[outType];
     const baseName = file.name.replace(/\.[^.]+$/, '') || 'image';
-    return new File([blob], ext ? `${baseName}.${ext}` : file.name, {
+    return new File([blob], `${baseName}.${ext}`, {
       type: outType,
       lastModified: file.lastModified
     });

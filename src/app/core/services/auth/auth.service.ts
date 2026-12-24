@@ -133,6 +133,7 @@ export class AuthService {
   }
 
   private withRefreshLock<T>(run: () => Promise<T>): Promise<T> {
+    /* istanbul ignore next -- SSR-only branch unreachable in browser Karma */
     const locks = typeof navigator !== 'undefined' ? (navigator as any).locks : undefined;
     return locks?.request ? locks.request(REFRESH_LOCK, run) : run();
   }

@@ -54,6 +54,7 @@ export class BluetoothPrinterService {
    * Shows the browser pairing chooser only when no printer has been paired yet.
    */
   async print(data: Uint8Array): Promise<BluetoothPrintResult> {
+    /* istanbul ignore if -- SSR-only branch unreachable in browser Karma */
     if (typeof navigator === 'undefined') {
       return { success: false, message: 'Not running in a browser environment.' };
     }

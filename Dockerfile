@@ -12,8 +12,9 @@ COPY angular.json tsconfig.json tsconfig.app.json ngsw-config.json ./
 COPY scripts/inject-preloads.mjs ./scripts/
 COPY src ./src
 
+ARG BUILD_CONFIG=docker
 RUN --mount=type=cache,target=/app/.angular/cache \
-    NODE_OPTIONS="--max-old-space-size=4096" npx ng build --configuration production
+    NODE_OPTIONS="--max-old-space-size=4096" npx ng build --configuration ${BUILD_CONFIG}
 
 # Stage 2: Minimal production Caddy static server on :4200
 FROM caddy:2-alpine AS runner

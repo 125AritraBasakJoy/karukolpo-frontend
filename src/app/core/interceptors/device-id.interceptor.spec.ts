@@ -50,7 +50,13 @@ describe('deviceIdInterceptor', () => {
 
   it('adds X-Device-Id for GET /products/:id and /track/offers', () => {
     expect(run(new HttpRequest('GET', `${environment.baseUrl}/products/my-product?ref=1`)).headers.get('X-Device-Id')).toBe('test-device-id');
-    expect(run(new HttpRequest('GET', '/api/track/offers')).headers.get('X-Device-Id')).toBe('test-device-id');
+    const prevBase = environment.baseUrl;
+    (environment as any).baseUrl = 'https://api.example.com';
+    try {
+      expect(run(new HttpRequest('GET', '/api/track/offers')).headers.get('X-Device-Id')).toBe('test-device-id');
+    } finally {
+      (environment as any).baseUrl = prevBase;
+    }
   });
 
   it('does NOT add X-Device-Id for GET /products/hot-deals, /products/best-sellers, /products, HEAD, or root', () => {

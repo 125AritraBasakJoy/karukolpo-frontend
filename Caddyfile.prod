@@ -1,6 +1,9 @@
 {
 	auto_https off
 	admin off
+	log {
+		level WARN
+	}
 }
 
 :4200 {

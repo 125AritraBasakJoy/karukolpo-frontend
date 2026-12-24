@@ -13,7 +13,7 @@ COPY scripts/inject-preloads.mjs ./scripts/
 COPY src ./src
 
 RUN --mount=type=cache,target=/app/.angular/cache \
-    npx ng build --configuration production
+    NODE_OPTIONS="--max-old-space-size=4096" npx ng build --configuration production
 
 # Stage 2: Minimal production Caddy static server on :4200
 FROM caddy:2-alpine AS runner

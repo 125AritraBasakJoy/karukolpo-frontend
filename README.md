@@ -78,7 +78,7 @@ Access the [**🚀 Admin Portal**](http://localhost:4200/admin) for management t
 ---
 
 ### Option B: Docker (No Node or Caddy Required)
-If you want to preview or self-host the production build:
+If you want to preview or self-host the optimized build:
 ```bash
 # First time (or after code changes): builds with BuildKit cache and starts on :4200
 npm run docker:build
@@ -88,8 +88,13 @@ npm run docker:up
 # OR directly:
 docker compose up
 ```
+- Uses the `docker` Angular configuration (`baseUrl: '/api'`), so Caddy (`Caddyfile.prod`) proxies `/api/*` to `BACKEND_URL` (defaults to `host.docker.internal:8000`).
 - Prints both `http://localhost:4200` and `http://<your-local-ip>:4200` (and binds `0.0.0.0:4200`).
-- Proxies `/api/*` to `BACKEND_URL` (defaults to `host.docker.internal:8000`).
+- To build a Docker image pointing directly to the live production API (`https://api.karukolpocrafts.com`):
+  ```bash
+  docker build --build-arg BUILD_CONFIG=production -t karukolpo-frontend:live .
+  ```
+- > **Tip:** If you previously opened a `production` build on `localhost:4200`, press `Ctrl+Shift+R` (or unregister the old Service Worker in DevTools) once so the browser loads the `/api` build.
 
 ---
 

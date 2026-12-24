@@ -1161,7 +1161,7 @@ export class AdminChatbotComponent implements OnInit, OnDestroy {
     }
 
     const validProds = this.allProducts.filter(p => Number(p.price || 0) > 0);
-    const sorted = [...validProds].sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    const sorted = [...validProds].sort((a, b) => Number(b.price) - Number(a.price));
 
     const mostExpensive = sorted[0];
     const cheapest = sorted[sorted.length - 1];
@@ -1356,7 +1356,7 @@ export class AdminChatbotComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const maxCount = sorted[0].count || 1;
+    const maxCount = sorted[0].count;
     const breakdownItems: BreakdownItem[] = sorted.slice(0, 5).map((d, idx) => ({
       rank: idx + 1,
       name: d.name,

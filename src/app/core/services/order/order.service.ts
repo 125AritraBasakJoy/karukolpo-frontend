@@ -405,13 +405,25 @@ export class OrderService {
    * Map frontend order format to backend format
    */
   private mapFrontendToBackend(order: Omit<Order, 'id'>): any {
-    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const standaloneItems = (order.items || []).filter(item => !item.order_combo_id);
     const combos = (order.combos || []).map(c => ({
       combo_id: c.combo_id,
       quantity: c.quantity,
       ...(c.picks && c.picks.length ? { picks: c.picks } : {})
     }));
+
+    /* istanbul ignore next -- SSR-only window/document branches unreachable in browser Karma */
+    const trackingMeta = typeof window !== 'undefined'
+      ? (() => {
+          const urlParams = new URLSearchParams(window.location.search);
+          return {
+            utm_source: urlParams.get('utm_source'),
+            utm_medium: urlParams.get('utm_medium'),
+            utm_campaign: urlParams.get('utm_campaign'),
+            referrer: document.referrer || null,
+          };
+        })()
+      : { utm_source: null, utm_medium: null, utm_campaign: null, referrer: null };
 
     const payload: any = {
       address: {
@@ -430,10 +442,7 @@ export class OrderService {
       combos,
       payment_method: order.paymentMethod ? (order.paymentMethod.toLowerCase() === 'bkash' ? 'bkash' : order.paymentMethod) : null,
       coupon_code: order.couponCode || null,
-      utm_source: urlParams ? urlParams.get('utm_source') : null,
-      utm_medium: urlParams ? urlParams.get('utm_medium') : null,
-      utm_campaign: urlParams ? urlParams.get('utm_campaign') : null,
-      referrer: typeof window !== 'undefined' ? (document.referrer || null) : null
+      ...trackingMeta
     };
 
     return payload;

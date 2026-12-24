@@ -433,6 +433,7 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   private buildCanonicalUrl(path: string): string | null {
+    /* istanbul ignore if -- SSR-only branch unreachable in browser Karma */
     if (typeof window === 'undefined' || !window.location) return null;
     return `${window.location.origin}${path}`;
   }

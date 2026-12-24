@@ -1,0 +1,20 @@
+{
+	auto_https off
+	admin off
+}
+
+:4200 {
+	encode zstd gzip
+
+	# Proxy API requests to backend (mirrors src/proxy.conf.json)
+	handle_path /api/* {
+		reverse_proxy {$BACKEND_URL:localhost:8000} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	# Proxy Angular dev server (including HMR WebSockets)
+	handle {
+		reverse_proxy 127.0.0.1:4201
+	}
+}

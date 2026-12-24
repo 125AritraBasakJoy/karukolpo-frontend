@@ -36,49 +36,93 @@ Karukolpo is a premium E-commerce platform dedicated to showcasing and selling e
 
 ## 🚀 Getting Started
 
-### Prerequisites
-- **Node.js**: [Download and install Node.js](https://nodejs.org/)
-- **Angular CLI**: Install globally:
-  ```bash
-  npm install -g @angular/cli
-  ```
+### Option A: Local Development (No Docker Required)
 
-### Installation
+#### Prerequisites
+- **Node.js 20.x**: [Download and install Node.js](https://nodejs.org/)
+- **Caddy** (for local-IP reverse proxy & `/api` routing on port `4200`):
+  - **Ubuntu/Debian:** `sudo apt install -y caddy`
+  - **macOS:** `brew install caddy`
+  - **Windows:** `winget install CaddyServer.Caddy`
+- **Google Chrome / Chromium** (only needed to run Karma unit tests locally)
+
+#### Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/karukolpo-frontend.git
+   git clone https://github.com/125AritraBasakJoy/karukolpo-frontend.git
    cd karukolpo-frontend
    ```
 2. Install dependencies:
    ```bash
    npm install
    ```
-   > **Note**: A `.npmrc` file is included with `legacy-peer-deps=true` to automatically resolve Angular 20 and PrimeNG peer dependencies. You do not need to pass extra CLI flags. If performing a clean install from the committed lockfile, you can also run `npm ci`.
+   > **Note**: `.npmrc` includes `legacy-peer-deps=true` for Angular 20 + PrimeNG peer dependencies. For a clean lockfile install, run `npm ci --legacy-peer-deps`.
 
-### Development
-Start the local server:
+#### Running the Dev Server
 ```bash
 npm start
-# OR
-ng serve
 ```
-Navigate to `http://localhost:4200/`.
+This runs `scripts/dev-caddy.mjs`, which starts `ng serve` internally on `127.0.0.1:4201`, launches **Caddy** on `:4200` (`0.0.0.0:4200`), and prints both URLs:
+- **Local:** `http://localhost:4200`
+- **Network (LAN):** `http://<your-local-ip>:4200`
+
+All `/api/*` requests are proxied same-origin to `localhost:8000` (no CORS issues on LAN). To point to a backend on another host/port:
+```bash
+export BACKEND_URL=192.168.0.203:8000
+npm start
+```
+*(Fallback without Caddy: `npm run start:ng`)*
 
 Access the [**🚀 Admin Portal**](http://localhost:4200/admin) for management tasks.
+
+---
+
+### Option B: Docker (No Node or Caddy Required)
+If you just want to preview or self-host the production build:
+```bash
+docker compose up --build
+```
+- Serves `dist/karukolpo-frontend/browser` via Caddy on `http://localhost:4200` and `http://<your-local-ip>:4200`.
+- Proxies `/api/*` to `BACKEND_URL` (defaults to `host.docker.internal:8000`).
+
+---
 
 ## 📦 Build & Deployment
 
 To build for production:
 ```bash
-npm run build
+npm run build -- --configuration production
 ```
-Artifacts will be in the `dist/` directory.
+Artifacts will be in `dist/karukolpo-frontend/browser` (deployed on Netlify via `netlify.toml` or self-hosted with `Caddyfile.prod`).
 
-## 🧪 Testing
-Run unit tests via Karma:
-```bash
-npm test
-```
+## 🧪 Testing & Quality Gates
+
+- **TypeScript typecheck:**
+  ```bash
+  npm run typecheck
+  ```
+- **ESLint:**
+  ```bash
+  npm run lint
+  ```
+- **Unit tests (watch mode):**
+  ```bash
+  npm test
+  ```
+- **CI test suite & 100% coverage gate:**
+  ```bash
+  npm run test:ci
+  ```
+  > **Strict 100% Coverage**: `karma.conf.js` and `scripts/check-coverage.mjs` enforce **100% Statements, Branches, Functions, and Lines** globally and **per file** (any file below `100%` fails the build).
+
+A Husky pre-push hook (`.husky/pre-push`) automatically runs `npm run typecheck && npm run lint` before pushing.
+
+## 🔄 CI/CD Pipeline
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs three jobs on pushes and pull requests:
+1. **`quality`**: TypeScript typecheck, ESLint, and `npm audit` security summary.
+2. **`test-and-coverage`**: Karma `ChromeHeadlessCI` + 100% per-file coverage gate, HTML coverage artifact, `$GITHUB_STEP_SUMMARY` dashboard, and sticky PR coverage comment.
+3. **`build`**: Production bundle build, bundle size summary, and `dist` artifact upload.
 
 ## 📄 License
 This project is proprietary and for internal use only.

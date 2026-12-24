@@ -118,11 +118,14 @@ export class LoginComponent implements OnInit, OnDestroy {
       },
       error: (error) => {
         console.error('Login error:', error);
+        const detail = error.status === 0
+          ? 'Cannot reach server. Please check your connection.'
+          : (error.error?.detail || 'Invalid credentials');
         this.messageService.add({
           life: 2000,
           severity: 'error',
           summary: 'Login Failed',
-          detail: error.error?.detail || 'Invalid credentials'
+          detail
         });
         this.loading.set(false);
       }

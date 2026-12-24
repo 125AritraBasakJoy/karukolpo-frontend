@@ -106,6 +106,10 @@ describe('LoginComponent', () => {
     authServiceSpy.login.and.returnValue(throwError(() => ({})));
     component.login();
     expect(messageServiceSpy.add).toHaveBeenCalledWith(jasmine.objectContaining({ detail: 'Invalid credentials' }));
+
+    authServiceSpy.login.and.returnValue(throwError(() => ({ status: 0 })));
+    component.login();
+    expect(messageServiceSpy.add).toHaveBeenCalledWith(jasmine.objectContaining({ detail: 'Cannot reach server. Please check your connection.' }));
   });
 
   it('should handle forgot password modal, validation, success, and error', () => {

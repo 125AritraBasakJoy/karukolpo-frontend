@@ -78,11 +78,17 @@ Access the [**🚀 Admin Portal**](http://localhost:4200/admin) for management t
 ---
 
 ### Option B: Docker (No Node or Caddy Required)
-If you just want to preview or self-host the production build:
+If you want to preview or self-host the production build:
 ```bash
-docker compose up --build
+# First time (or after code changes): builds with BuildKit cache and starts on :4200
+npm run docker:build
+
+# Subsequent runs (starts in <1s without rebuilding):
+npm run docker:up
+# OR directly:
+docker compose up
 ```
-- Serves `dist/karukolpo-frontend/browser` via Caddy on `http://localhost:4200` and `http://<your-local-ip>:4200`.
+- Prints both `http://localhost:4200` and `http://<your-local-ip>:4200` (and binds `0.0.0.0:4200`).
 - Proxies `/api/*` to `BACKEND_URL` (defaults to `host.docker.internal:8000`).
 
 ---

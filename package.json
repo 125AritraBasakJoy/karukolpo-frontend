@@ -11,6 +11,8 @@
     "test:ci": "ng test --watch=false --browsers=ChromeHeadlessCI --code-coverage && node scripts/check-coverage.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
     "lint": "eslint src",
+    "docker:up": "node scripts/docker-up.mjs",
+    "docker:build": "node scripts/docker-up.mjs --build",
     "prepare": "husky",
     "analyze": "ng build --stats-json && npx webpack-bundle-analyzer dist/karukolpo-frontend/stats.json"
   },

@@ -17,7 +17,7 @@ import { ToastModule } from 'primeng/toast';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { TagModule } from 'primeng/tag';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -39,7 +39,7 @@ import { SlugService, SlugSuggestionResponse, slugifyLocal, isValidBackendSlug }
         ToastModule,
         ConfirmDialogModule,
         ProgressSpinnerModule,
-        DropdownModule,
+        SelectModule,
         TooltipModule,
         TooltipModule,
         TagModule,

@@ -35,6 +35,15 @@
                 "output": "assets/themes"
               }
             ],
+            "allowedCommonJsDependencies": [
+              "canvg",
+              "core-js",
+              "html2canvas",
+              "jsbarcode",
+              "quill-delta",
+              "raf",
+              "rgbcolor"
+            ],
             "styles": [
               "src/styles.scss"
             ],

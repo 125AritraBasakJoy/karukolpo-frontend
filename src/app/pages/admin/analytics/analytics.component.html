@@ -10,26 +10,26 @@
     <div class="flex align-items-center gap-3 filter-panel flex-wrap">
       <div class="flex align-items-center gap-2">
         <label for="global-period" class="text-xs font-semibold text-color-secondary uppercase">Period:</label>
-        <p-dropdown 
+        <p-select 
           id="global-period" 
           [options]="periods" 
           [ngModel]="selectedPeriod()"
           (ngModelChange)="setPeriod($event)"
           styleClass="premium-dropdown"
           [disabled]="loadingStates.overview() || loadingStates.sales() || loadingStates.customers() || loadingStates.inventory() || loadingStates.traffic() || loadingStates.journey() || loadingStates.engagement()"
-        ></p-dropdown>
+        ></p-select>
       </div>
 
       <div class="flex align-items-center gap-2">
         <label for="global-channel" class="text-xs font-semibold text-color-secondary uppercase">Channel:</label>
-        <p-dropdown 
+        <p-select 
           id="global-channel" 
           [options]="channelDropdownOptions" 
           [ngModel]="selectedChannel()"
           (ngModelChange)="setChannel($event)"
           styleClass="premium-dropdown"
           [disabled]="loadingStates.overview() || loadingStates.sales() || loadingStates.customers() || loadingStates.inventory() || loadingStates.traffic() || loadingStates.journey() || loadingStates.engagement()"
-        ></p-dropdown>
+        ></p-select>
       </div>
     </div>
   </div>
@@ -312,12 +312,12 @@
                   </h3>
                   <div class="flex align-items-center gap-2">
                     <label class="text-xs font-semibold text-color-secondary uppercase">Granularity:</label>
-                    <p-dropdown 
+                    <p-select 
                       [options]="granularities" 
                       [ngModel]="salesGranularity()" 
                       (ngModelChange)="salesGranularity.set($event)"
                       styleClass="premium-dropdown"
-                    ></p-dropdown>
+                    ></p-select>
                   </div>
                 </div>
                 <div class="chart-wrapper" style="position: relative; height: 300px;" *ngIf="charts['salesRevenue']">
@@ -562,12 +562,12 @@
                       <h3 class="panel-title flex align-items-center gap-2">
                         <i class="pi pi-map-marker text-cyan-500"></i> Regional Sales
                       </h3>
-                      <p-dropdown 
+                      <p-select 
                         [options]="geoGroups" 
                         [ngModel]="geoGroupBy()"
                         (ngModelChange)="geoGroupBy.set($event)"
                         styleClass="premium-dropdown"
-                      ></p-dropdown>
+                      ></p-select>
                     </div>
                     <div class="geo-points-list flex flex-column gap-2 flex-grow-1 overflow-y-auto" style="min-height: 280px; max-height: 540px;">
                       @if (geographyData() && geographyData()!.data.length > 0) {
@@ -997,17 +997,17 @@
 
                   <!-- Right side: Dropdown filters & refresh -->
                   <div class="flex flex-column sm:flex-row align-items-stretch sm:align-items-center gap-3">
-                    <p-dropdown [options]="deviceDropdownOptions" 
+                    <p-select [options]="deviceDropdownOptions" 
                                 [ngModel]="visitorDeviceFilter()" 
                                 (ngModelChange)="visitorDeviceFilter.set($event)"
                                 styleClass="premium-dropdown text-xs" 
-                                placeholder="Device Filter"></p-dropdown>
+                                placeholder="Device Filter"></p-select>
 
-                    <p-dropdown [options]="locationDropdownOptions" 
+                    <p-select [options]="locationDropdownOptions" 
                                 [ngModel]="visitorLocationFilter()" 
                                 (ngModelChange)="visitorLocationFilter.set($event)"
                                 styleClass="premium-dropdown text-xs" 
-                                placeholder="Location Filter"></p-dropdown>
+                                placeholder="Location Filter"></p-select>
 
                     <button pButton type="button" icon="pi pi-refresh" 
                             class="p-button-outlined p-button-secondary p-button-sm glossy-button" 

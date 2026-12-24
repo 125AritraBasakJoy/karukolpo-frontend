@@ -230,7 +230,7 @@
 }
 
 /* Compact PrimeNG Dropdowns */
-::ng-deep .compact-filter-dropdown.p-dropdown {
+::ng-deep .compact-filter-dropdown.p-select {
   background: #FAF7F2 !important;
   border: 1px solid #E5DACB !important;
   border-radius: 9999px !important;
@@ -246,7 +246,7 @@
     box-shadow: 0 0 0 3px rgba(184, 78, 41, 0.12) !important;
   }
 
-  .p-dropdown-label {
+  .p-select-label {
     padding: 0.5rem 0.85rem !important;
     font-size: 0.85rem !important;
     font-weight: 500 !important;
@@ -254,7 +254,7 @@
     line-height: 1.2 !important;
   }
 
-  .p-dropdown-trigger {
+  .p-select-dropdown {
     width: 2rem !important;
     color: #8C7E72 !important;
   }
@@ -338,14 +338,14 @@
       background: #FAF7F2 !important;
     }
 
-    .full-filter-dropdown.p-dropdown {
+    .full-filter-dropdown.p-select {
       width: 100% !important;
       background: #FAF7F2 !important;
       border: 1px solid #E5DACB !important;
       border-radius: 10px !important;
       height: 44px !important;
 
-      .p-dropdown-label {
+      .p-select-label {
         padding: 0.65rem 0.85rem !important;
         font-size: 0.9rem !important;
         color: #26221F !important;

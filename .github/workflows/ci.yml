@@ -36,6 +36,10 @@ jobs:
         id: typecheck
         run: npm run typecheck
 
+      - name: Run ESLint
+        id: lint
+        run: npm run lint
+
       - name: Run npm security audit (high/critical)
         id: audit
         continue-on-error: true
@@ -50,6 +54,7 @@ jobs:
             echo "| Check | Status |"
             echo "| :--- | :---: |"
             echo "| TypeScript Typecheck (\`npm run typecheck\`) | ${{ steps.typecheck.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |"
+            echo "| ESLint (\`npm run lint\`) | ${{ steps.lint.outcome == 'success' && '✅ Passed' || '❌ Failed' }} |"
             echo "| Security Audit (\`npm audit --audit-level=high\`) | ${{ steps.audit.outcome == 'success' && '✅ Clean' || '⚠️ Advisories Found' }} |"
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"

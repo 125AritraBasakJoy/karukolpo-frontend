@@ -386,9 +386,9 @@
 }
 
 ::ng-deep {
-    .premium-calendar.p-calendar,
     .premium-calendar.p-datepicker,
-    .premium-calendar .p-calendar,
+    .premium-calendar.p-datepicker,
+    .premium-calendar .p-datepicker,
     .premium-calendar .p-datepicker {
         width: 100% !important;
         font-family: inherit !important;

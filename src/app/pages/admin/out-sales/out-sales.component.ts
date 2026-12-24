@@ -7,8 +7,8 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { DropdownModule } from 'primeng/dropdown';
-import { CalendarModule, Calendar } from 'primeng/calendar';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule, DatePicker } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { RippleModule } from 'primeng/ripple';
 import { DialogModule } from 'primeng/dialog';
@@ -48,8 +48,8 @@ const PAYMENT_METHODS = [
     InputNumberModule,
     InputTextModule,
     TextareaModule,
-    DropdownModule,
-    CalendarModule,
+    SelectModule,
+    DatePickerModule,
     CurrencyPipe,
     RippleModule,
     DialogModule,
@@ -60,7 +60,7 @@ const PAYMENT_METHODS = [
   styleUrls: ['./out-sales.component.scss', '../admin-styles.scss']
 })
 export class OutSalesComponent implements OnInit, OnDestroy {
-  @ViewChildren(Calendar) calendars!: QueryList<Calendar>;
+  @ViewChildren(DatePicker) calendars!: QueryList<DatePicker>;
   @ViewChild('thermalInvoice') thermalInvoice?: ThermalInvoiceComponent;
   private scrollListener: any;
 

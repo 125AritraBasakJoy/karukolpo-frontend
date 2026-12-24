@@ -160,11 +160,11 @@
                     <div class="formgrid grid">
                         <div class="field col-6">
                             <label for="field_district">District <span class="text-red-500">*</span></label>
-                            <p-dropdown inputId="field_district" [options]="districts" optionLabel="name"
+                            <p-select inputId="field_district" [options]="districts" optionLabel="name"
                                 optionValue="name" [(ngModel)]="checkoutForm.district"
                                 (onChange)="onDistrictChange($event)" placeholder="Select District" appendTo="body"
                                 required #district="ngModel" styleClass="w-full" [style]="{'width':'100%'}"
-                                [filter]="true" filterBy="name"></p-dropdown>
+                                [filter]="true" filterBy="name"></p-select>
                             @if (district.invalid && (district.dirty || district.touched)) {
                             <small class="p-error">District
                                 is required.</small>
@@ -173,10 +173,10 @@
                         <div class="field col-6">
                             <label>Sub-District @if (subDistricts.length > 0) { <span class="text-red-500">*</span>
                                 }</label>
-                            <p-dropdown [options]="subDistricts" [(ngModel)]="checkoutForm.subDistrict"
+                            <p-select [options]="subDistricts" [(ngModel)]="checkoutForm.subDistrict"
                                 placeholder="Select Thana" [disabled]="!subDistricts.length" appendTo="body"
                                 [required]="subDistricts.length > 0" styleClass="w-full" [style]="{'width':'100%'}"
-                                [filter]="true"></p-dropdown>
+                                [filter]="true"></p-select>
                         </div>
                     </div>
                     <div class="field">

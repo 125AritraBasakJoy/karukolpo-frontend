@@ -115,7 +115,7 @@
               <i class="pi pi-calendar-plus text-blue-400"></i>
               Starts At (BD Time: UTC+06:00)
             </label>
-            <p-calendar
+            <p-datepicker
               id="startsAt"
               [(ngModel)]="startsAt"
               [showTime]="true"
@@ -127,7 +127,7 @@
               styleClass="w-full premium-calendar"
               inputStyleClass="w-full"
               appendTo="body"
-            ></p-calendar>
+            ></p-datepicker>
             <small class="text-slate-500 text-xs mt-1 block">Leave empty to begin broadcasting as soon as toggled on</small>
           </div>
 
@@ -136,7 +136,7 @@
               <i class="pi pi-calendar-times text-blue-400"></i>
               Ends At (BD Time: UTC+06:00)
             </label>
-            <p-calendar
+            <p-datepicker
               id="endsAt"
               [(ngModel)]="endsAt"
               [showTime]="true"
@@ -148,7 +148,7 @@
               styleClass="w-full premium-calendar"
               inputStyleClass="w-full"
               appendTo="body"
-            ></p-calendar>
+            ></p-datepicker>
             <small class="text-slate-500 text-xs mt-1 block">Leave empty to keep broadcasting until manually switched off</small>
           </div>
         </div>

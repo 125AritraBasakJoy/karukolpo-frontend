@@ -700,8 +700,8 @@
 
         <div>
             <label class="text-xs text-gray-400 font-medium block mb-1">Collection Method:</label>
-            <p-dropdown [options]="paymentMethodOptions" [ngModel]="completeCollectedVia()" (ngModelChange)="completeCollectedVia.set($event)"
-                styleClass="w-full"></p-dropdown>
+            <p-select [options]="paymentMethodOptions" [ngModel]="completeCollectedVia()" (ngModelChange)="completeCollectedVia.set($event)"
+                styleClass="w-full"></p-select>
         </div>
     </div>
     <ng-template pTemplate="footer">
@@ -850,9 +850,9 @@
         <div class="grid">
             <div class="field col-12 sm:col-6 mb-2 sm:mb-0">
                 <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Payment Method</label>
-                <p-dropdown [options]="paymentMethodOptions" [ngModel]="manualPaymentMethod()"
+                <p-select [options]="paymentMethodOptions" [ngModel]="manualPaymentMethod()"
                     (ngModelChange)="manualPaymentMethod.set($event)"
-                    appendTo="body" styleClass="w-full" inputStyleClass="premium-input"></p-dropdown>
+                    appendTo="body" styleClass="w-full" inputStyleClass="premium-input"></p-select>
             </div>
             <div class="field col-12 sm:col-6 mb-2 sm:mb-0">
                 <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-2">Amount (৳)</label>
@@ -958,7 +958,7 @@
                         class="p-button-rounded p-button-text p-button-secondary p-button-sm"
                         (click)="showAddComboPicker.set(false)"></button>
                 </div>
-                <p-dropdown [options]="availableCatalogCombos()" optionLabel="name"
+                <p-select [options]="availableCatalogCombos()" optionLabel="name"
                             [(ngModel)]="selectedAddCombo"
                             (onChange)="addComboToEdit($event.value)"
                             placeholder="Choose a combo offer to add..."
@@ -969,7 +969,7 @@
                             <span class="text-xs font-bold text-blue-400">৳{{ c.combo_price }}</span>
                         </div>
                     </ng-template>
-                </p-dropdown>
+                </p-select>
             </div>
             }
 
@@ -1026,7 +1026,7 @@
                 </div>
                 <div class="grid align-items-center">
                     <div class="col-12 sm:col-10">
-                        <p-dropdown [options]="allCatalogProducts()" optionLabel="name" optionValue="id"
+                        <p-select [options]="allCatalogProducts()" optionLabel="name" optionValue="id"
                             [(ngModel)]="selectedAddProductId"
                             (onChange)="onAddProductDropdownChange($event.value)"
                             (onFilter)="onAddProductFilter($event)"
@@ -1052,7 +1052,7 @@
                                     </div>
                                 </div>
                             </ng-template>
-                        </p-dropdown>
+                        </p-select>
                     </div>
                     <div class="col-12 sm:col-2 flex justify-content-end">
                         <button type="button" pButton label="Cancel" class="p-button-text p-button-secondary w-full"
@@ -1131,20 +1131,20 @@
                 </div>
                 <div class="field col-12 sm:col-6 lg:col-3">
                     <label class="text-xs text-slate-400 block mb-1">District</label>
-                    <p-dropdown [options]="districts" optionLabel="name" optionValue="name"
+                    <p-select [options]="districts" optionLabel="name" optionValue="name"
                         [ngModel]="editAddress().district"
                         (onChange)="onEditDistrictChange($event.value)"
                         placeholder="Select District" appendTo="body"
-                        styleClass="w-full" [filter]="true" filterBy="name" [showClear]="true"></p-dropdown>
+                        styleClass="w-full" [filter]="true" filterBy="name" [showClear]="true"></p-select>
                 </div>
                 <div class="field col-12 sm:col-6 lg:col-3">
                     <label class="text-xs text-slate-400 block mb-1">Subdistrict</label>
-                    <p-dropdown [options]="editSubDistricts()"
+                    <p-select [options]="editSubDistricts()"
                         [ngModel]="editAddress().subdistrict"
                         (onChange)="onEditSubDistrictChange($event.value)"
                         placeholder="Select Subdistrict"
                         [disabled]="!editSubDistricts().length" appendTo="body"
-                        styleClass="w-full" [filter]="true" [showClear]="true"></p-dropdown>
+                        styleClass="w-full" [filter]="true" [showClear]="true"></p-select>
                 </div>
                 <div class="field col-12">
                     <label class="text-xs text-slate-400 block mb-1">Address Line</label>

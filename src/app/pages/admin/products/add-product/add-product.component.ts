@@ -11,13 +11,13 @@ import { InputTextModule } from 'primeng/inputtext';
 import { EditorModule } from 'primeng/editor';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { MultiSelectModule } from 'primeng/multiselect';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { ToastModule } from 'primeng/toast';
 import { DialogModule } from 'primeng/dialog';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TooltipModule } from 'primeng/tooltip';
-import { CalendarModule, Calendar } from 'primeng/calendar';
+import { DatePickerModule, DatePicker } from 'primeng/datepicker';
 import { StepperModule } from 'primeng/stepper';
 import { firstValueFrom, of, Subject } from 'rxjs';
 import { catchError, map, switchMap, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
@@ -39,12 +39,12 @@ interface GalleryFileItem {
         EditorModule,
         InputNumberModule,
         MultiSelectModule,
-        DropdownModule,
+        SelectModule,
         ButtonModule,
         ToastModule,
         DialogModule,
         ProgressSpinnerModule,
-        CalendarModule,
+        DatePickerModule,
         TooltipModule,
         StepperModule
     ],
@@ -54,7 +54,7 @@ interface GalleryFileItem {
 })
 export class AddProductComponent implements OnInit, OnDestroy {
     @ViewChild('stepsTrack') stepsTrackRef?: ElementRef<HTMLDivElement>;
-    @ViewChildren(Calendar) calendars!: QueryList<Calendar>;
+    @ViewChildren(DatePicker) calendars!: QueryList<DatePicker>;
     private scrollListener: any;
 
     // Active wizard step: 1 = Product Info, 2 = Set Inventory, 3 = Preview

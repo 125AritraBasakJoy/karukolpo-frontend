@@ -127,9 +127,9 @@
                             <label for="discount_type" class="discount-label">
                                 <i class="pi pi-sliders-v"></i> Discount Type
                             </label>
-                            <p-dropdown id="discount_type" [options]="discountTypeOptions" [(ngModel)]="productForm.discount_type"
+                            <p-select id="discount_type" [options]="discountTypeOptions" [(ngModel)]="productForm.discount_type"
                                 (ngModelChange)="updateDiscountPreview()" placeholder="No Discount"
-                                styleClass="w-full premium-dropdown" [style]="{'width':'100%'}" appendTo="body"></p-dropdown>
+                                styleClass="w-full premium-dropdown" [style]="{'width':'100%'}" appendTo="body"></p-select>
                         </div>
 
                         <div class="col-12 md:col-6 field" *ngIf="productForm.discount_type">
@@ -151,22 +151,22 @@
                             <label for="discount_starts_at" class="discount-label">
                                 <i class="pi pi-calendar-plus"></i> Start Date & Time
                             </label>
-                            <p-calendar id="discount_starts_at" [(ngModel)]="productForm.discount_starts_at"
+                            <p-datepicker id="discount_starts_at" [(ngModel)]="productForm.discount_starts_at"
                                 [showTime]="true" [showIcon]="true" hourFormat="12" [defaultDate]="currentDate" dateFormat="dd M yy"
                                 placeholder="Select start date..."
                                 (onSelect)="updateDiscountPreview()" (onBlur)="updateDiscountPreview()"
-                                styleClass="w-full premium-calendar" inputStyleClass="w-full" appendTo="body"></p-calendar>
+                                styleClass="w-full premium-calendar" inputStyleClass="w-full" appendTo="body"></p-datepicker>
                         </div>
 
                         <div class="col-12 md:col-6 field">
                             <label for="discount_ends_at" class="discount-label">
                                 <i class="pi pi-calendar-minus"></i> End Date & Time
                             </label>
-                            <p-calendar id="discount_ends_at" [(ngModel)]="productForm.discount_ends_at"
+                            <p-datepicker id="discount_ends_at" [(ngModel)]="productForm.discount_ends_at"
                                 [showTime]="true" [showIcon]="true" hourFormat="12" [defaultDate]="currentDate" dateFormat="dd M yy"
                                 placeholder="Select end date..."
                                 (onSelect)="updateDiscountPreview()" (onBlur)="updateDiscountPreview()"
-                                styleClass="w-full premium-calendar" inputStyleClass="w-full" appendTo="body"></p-calendar>
+                                styleClass="w-full premium-calendar" inputStyleClass="w-full" appendTo="body"></p-datepicker>
                         </div>
                     </div>
 
@@ -336,7 +336,7 @@
 
                 <!-- Search to add pin -->
                 <div class="mb-3">
-                    <p-dropdown [options]="pinSearchResults()"
+                    <p-select [options]="pinSearchResults()"
                                 (onChange)="addPin($event.value)"
                                 optionLabel="name"
                                 [filter]="true"
@@ -356,7 +356,7 @@
                                 </div>
                             </div>
                         </ng-template>
-                    </p-dropdown>
+                    </p-select>
                 </div>
 
                 <!-- Pinned list -->

@@ -10,7 +10,7 @@ import { CardModule } from 'primeng/card';
 import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { ButtonModule } from 'primeng/button';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TimelineModule } from 'primeng/timeline';
@@ -35,7 +35,7 @@ type AnalyticsTab = 'overview' | 'sales' | 'customers' | 'inventory' | 'traffic'
     TableModule,
     TagModule,
     SkeletonModule,
-    DropdownModule,
+    SelectModule,
     ButtonModule,
     ProgressSpinnerModule,
     TimelineModule,

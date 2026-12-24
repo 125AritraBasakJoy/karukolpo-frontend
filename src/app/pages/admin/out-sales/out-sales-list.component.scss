@@ -477,14 +477,14 @@
             box-sizing: border-box !important;
         }
 
-        .p-dropdown {
+        .p-select {
             width: 100% !important;
             height: 44px !important;
             box-sizing: border-box !important;
             display: flex !important;
             align-items: center !important;
 
-            .p-dropdown-label,
+            .p-select-label,
             .p-select-label {
                 padding-top: 0 !important;
                 padding-bottom: 0 !important;
@@ -494,7 +494,7 @@
                 align-items: center !important;
             }
 
-            .p-dropdown-trigger,
+            .p-select-dropdown,
             .p-select-dropdown {
                 height: 44px !important;
             }

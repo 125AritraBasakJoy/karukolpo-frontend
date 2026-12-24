@@ -6,9 +6,9 @@ import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectButtonModule } from 'primeng/selectbutton';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { CalendarModule } from 'primeng/calendar';
+import { DatePickerModule } from 'primeng/datepicker';
 import { InputSwitchModule } from 'primeng/inputswitch';
 import { TagModule } from 'primeng/tag';
 import { ToastModule } from 'primeng/toast';
@@ -43,9 +43,9 @@ interface ProductRow {
     InputTextModule,
     TextareaModule,
     SelectButtonModule,
-    DropdownModule,
+    SelectModule,
     InputNumberModule,
-    CalendarModule,
+    DatePickerModule,
     InputSwitchModule,
     TagModule,
     ToastModule

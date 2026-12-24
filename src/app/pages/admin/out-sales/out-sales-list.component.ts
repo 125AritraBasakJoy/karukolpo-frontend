@@ -13,8 +13,8 @@ import { ConfirmationService, MessageService } from 'primeng/api';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { DropdownModule } from 'primeng/dropdown';
-import { CalendarModule, Calendar } from 'primeng/calendar';
+import { SelectModule } from 'primeng/select';
+import { DatePickerModule, DatePicker } from 'primeng/datepicker';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { SkeletonModule } from 'primeng/skeleton';
 import { OutSalesService, ProductService, OrderService } from '../../../core/services';
@@ -70,8 +70,8 @@ export type OutSalesFilterType = 'all' | 'awaiting' | 'review' | 'delivered' | '
     InputNumberModule,
     InputTextModule,
     TextareaModule,
-    DropdownModule,
-    CalendarModule,
+    SelectModule,
+    DatePickerModule,
     ProgressSpinnerModule,
     SkeletonModule,
     CurrencyPipe,
@@ -84,8 +84,8 @@ export type OutSalesFilterType = 'all' | 'awaiting' | 'review' | 'delivered' | '
   styleUrls: ['./out-sales-list.component.scss', '../admin-styles.scss']
 })
 export class OutSalesListComponent implements OnInit {
-  @ViewChildren(Calendar) calendars!: QueryList<Calendar>;
-  @ViewChild('classifyCalendar') classifyCalendar?: Calendar;
+  @ViewChildren(DatePicker) calendars!: QueryList<DatePicker>;
+  @ViewChild('classifyCalendar') classifyCalendar?: DatePicker;
   @ViewChild('thermalInvoice') thermalInvoice?: ThermalInvoiceComponent;
   @ViewChild('saleActionsPopover') saleActionsPopover?: Popover;
 

@@ -289,12 +289,12 @@
   display: block;
 }
 
-::ng-deep .artisan-dropdown.p-dropdown {
+::ng-deep .artisan-dropdown.p-select {
   background: #FAF7F2 !important;
   border: 1px solid #E5DACB !important;
   border-radius: 8px !important;
 
-  .p-dropdown-label {
+  .p-select-label {
     padding: 0.65rem 0.85rem !important;
     font-size: 0.9rem !important;
     color: #26221F !important;

@@ -15,7 +15,7 @@ import { CommonModule, CurrencyPipe, DatePipe } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
-import { DropdownModule } from 'primeng/dropdown';
+import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
 import { TagModule } from 'primeng/tag';
@@ -38,7 +38,7 @@ import { Order } from '../../models/order.model';
         FormsModule,
         ButtonModule,
         DialogModule,
-        DropdownModule,
+        SelectModule,
         InputTextModule,
         TextareaModule,
         TagModule,

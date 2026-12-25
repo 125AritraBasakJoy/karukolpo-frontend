@@ -2,7 +2,6 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { PLATFORM_ID } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { MessageService } from 'primeng/api';
 import { NotificationService } from './notification.service';
 import { NOTIFICATIONS_API } from './notification.api';
 import { ApiService } from '../api/api.service';

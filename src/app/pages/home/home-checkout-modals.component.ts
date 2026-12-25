@@ -7,7 +7,6 @@ import {
     QueryList,
     ViewChildren,
     effect,
-    inject,
     input,
     signal
 } from '@angular/core';
@@ -187,7 +186,7 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
 
     // Replaces confirmPayment and integration into placeOrder
     get isFormAndPaymentValid(): boolean {
-        let valid = this.isCheckoutFormValid && this.isPaymentSelected;
+        const valid = this.isCheckoutFormValid && this.isPaymentSelected;
         return valid;
     }
 
@@ -360,7 +359,7 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
         if (typeof msg === 'object' && msg !== null) {
             try {
                 detail = JSON.stringify(msg);
-            } catch (e) {
+            } catch {
                 detail = String(msg);
             }
         }
@@ -570,7 +569,7 @@ export class HomeCheckoutModalsComponent implements OnDestroy {
             })),
             couponCode: this.appliedCouponCode || undefined,
             totalAmount: this.totalAmount,
-            status: 'Pending' as 'Pending',
+            status: 'Pending' as const,
             paymentMethod: paymentMethod,
             deliveryLocation: this.deliveryLocation,
             deliveryCharge: this.deliveryAmount,

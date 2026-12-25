@@ -3,6 +3,8 @@
 # compiled output
 /dist
 /coverage
+/playwright-report
+/test-results
 /tmp
 /out-tsc
 /bazel-out

@@ -397,7 +397,7 @@ export class CartComponent implements OnInit, OnDestroy {
             })),
             couponCode: this.appliedCouponCode || undefined,
             totalAmount: this.totalAmount,
-            status: 'Pending' as 'Pending',
+            status: 'Pending' as const,
             paymentMethod: paymentMethod,
             deliveryLocation: this.deliveryLocation,
             deliveryCharge: this.deliveryAmount,

@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { MessageService } from 'primeng/api';
 import { Router } from '@angular/router';
 import { Subscription, Subject, Observable, of, interval } from 'rxjs';
-import { catchError, map, tap, switchMap, filter, exhaustMap } from 'rxjs/operators';
+import { catchError, map, tap, filter, exhaustMap } from 'rxjs/operators';
 import { OrderService } from '../order/order.service';
 import { ProductService } from '../product/product.service';
 import { ApiService } from '../api/api.service';

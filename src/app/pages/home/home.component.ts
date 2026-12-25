@@ -9,7 +9,7 @@ import {
     PLATFORM_ID,
     signal
 } from '@angular/core';
-import { CommonModule, CurrencyPipe, isPlatformBrowser, NgOptimizedImage } from '@angular/common';
+import { CommonModule, isPlatformBrowser, NgOptimizedImage } from '@angular/common';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -185,7 +185,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         return this.categoryImages[categoryName] || 'assets/categories/protima.webp';
     }
 
-    openPaymentModal(orderId: string) {
+    openPaymentModal(_orderId: string) {
         // Deprecated
     }
 
@@ -203,7 +203,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         };
 
         this.contactService.submitContactForm(formData).subscribe({
-            next: (res) => {
+            next: () => {
                 this.isContactSubmitting.set(false);
                 this.messageService.add({ severity: 'success', summary: 'Message Sent', detail: 'Thank you for reaching out! We will get back to you soon.', life: 3000 });
                 this.contactForm = {

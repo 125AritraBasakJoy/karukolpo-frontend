@@ -14,7 +14,6 @@ import { RippleModule } from 'primeng/ripple';
 import { DialogModule } from 'primeng/dialog';
 import { OutSalesService, ProductService } from '../../../core/services';
 import { Product } from '../../../models/product.model';
-import { Order } from '../../../models/order.model';
 import { District, districts } from '../../../data/bangladesh-data';
 import { ThermalInvoiceComponent } from '../../../components/thermal-invoice/thermal-invoice.component';
 import { finalize } from 'rxjs/operators';
@@ -29,12 +28,6 @@ interface SaleItemRow {
   regular_price?: number | null;
   is_gift?: boolean;
 }
-
-const PAYMENT_METHODS = [
-  { label: 'Cash (Stall)', value: 'cash' },
-  { label: 'COD', value: 'cod' },
-  { label: 'bKash', value: 'bkash' }
-];
 
 @Component({
   selector: 'app-out-sales',

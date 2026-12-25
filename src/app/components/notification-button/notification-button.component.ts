@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NotificationService } from '../../core/services/notification/notification.service';
 import { NotificationRead } from '../../models/notification.model';
@@ -28,12 +28,8 @@ import { SharedModule } from 'primeng/api';
     styleUrls: ['./notification-button.component.scss'],
     standalone: true
 })
-export class NotificationButtonComponent implements OnInit {
+export class NotificationButtonComponent {
     notificationService = inject(NotificationService);
-
-    ngOnInit() {
-        // Notification fetches are already initialized by the parent DashboardComponent layout
-    }
 
     get notifications(): NotificationRead[] {
         return this.notificationService.notificationsSignal();

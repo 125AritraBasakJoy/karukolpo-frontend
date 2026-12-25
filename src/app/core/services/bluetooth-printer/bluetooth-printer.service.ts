@@ -113,7 +113,7 @@ export class BluetoothPrinterService {
     }
 
     // Silent path: reconnect to an already-paired printer (NO chooser).
-    let remembered: any[] = [];
+    let remembered: any[];
     try {
       remembered = bluetooth.getDevices ? await bluetooth.getDevices() : [];
     } catch {

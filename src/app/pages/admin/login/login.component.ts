@@ -111,7 +111,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loading.set(true);
     this.authService.login(this.email.trim(), this.password).subscribe({
-      next: (response) => {
+      next: () => {
         this.messageService.add({ severity: 'success', summary: 'Success', detail: 'Login successful' });
         this.router.navigate(['/admin/dashboard']);
         this.loading.set(false);

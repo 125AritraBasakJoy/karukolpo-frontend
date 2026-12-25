@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MessageService } from 'primeng/api';
 import { of, throwError } from 'rxjs';
 import { ComboWizardComponent } from './combo-wizard.component';
 import { ComboService } from '../../../../core/services/combo/combo.service';
@@ -16,7 +15,6 @@ describe('ComboWizardComponent', () => {
   let comboServiceSpy: jasmine.SpyObj<ComboService>;
   let productServiceSpy: jasmine.SpyObj<ProductService>;
   let routerSpy: jasmine.SpyObj<Router>;
-  let messageService: MessageService;
   let routeId: string | null = null;
   let prefillParam: string | null = null;
 
@@ -64,7 +62,6 @@ describe('ComboWizardComponent', () => {
   function createComp() {
     fixture = TestBed.createComponent(ComboWizardComponent);
     component = fixture.componentInstance;
-    messageService = fixture.debugElement.injector.get(MessageService);
     fixture.detectChanges();
   }
 

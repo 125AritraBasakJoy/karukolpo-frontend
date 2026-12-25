@@ -16,7 +16,7 @@ export class ValidationMessageComponent {
   get errorMessage(): string | null {
     if (this.control && this.control.errors && (this.control.touched || this.control.dirty)) {
       for (const propertyName in this.control.errors) {
-        if (this.control.errors.hasOwnProperty(propertyName)) {
+        if (Object.prototype.hasOwnProperty.call(this.control.errors, propertyName)) {
           return getValidatorErrorMessage(propertyName, this.control.errors[propertyName]);
         }
       }

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { THERMAL_LOGO_BASE64 } from '../thermal-invoice/thermal-logo.constant';
-import { formatPaymentStatus, PaymentStatusInfo } from '../../models/payment.model';
+import { PaymentStatusInfo } from '../../models/payment.model';
 
 @Component({
     selector: 'app-invoice',
@@ -257,7 +257,7 @@ export class InvoiceComponent {
         if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
             try {
                 await (document as any).fonts.ready;
-            } catch (e) {
+            } catch {
                 // proceed if font loading promise fails
             }
         }
@@ -386,7 +386,7 @@ export class InvoiceComponent {
         pdf.setFontSize(8.5);
         const statusLines = pdf.splitTextToSize(statusText, maxStatusWidthMm);
         if (statusLines.length > 1) {
-            let statusY = y - 1;
+            const statusY = y - 1;
             statusLines.forEach((sLine: string, idx: number) => {
                 text(sLine, pageW - margin, statusY + (idx * 3.5), { size: 8.5, color: statusColor, bold: true, align: 'right' });
             });
@@ -442,7 +442,7 @@ export class InvoiceComponent {
 
         const isCustNameBengali = this.hasBengali(custName);
         let custNameImg: { data: string; wMm: number; hMm: number } | null = null;
-        let custNameH = 0;
+        let custNameH: number;
         let custNameLines: string[] = [];
 
         if (isCustNameBengali) {
@@ -483,7 +483,7 @@ export class InvoiceComponent {
         const isAddrBengali = this.hasBengali(combinedAddr);
         let addrImg: { data: string; wMm: number; hMm: number } | null = null;
         let addrLines: string[] = [];
-        let addrContentH = 0;
+        let addrContentH: number;
 
         if (isAddrBengali) {
             addrImg = this.renderTextAsImage(combinedAddr, { fontSize: 8, color: '#52525B', maxWidthMm: maxTextW });
@@ -798,7 +798,7 @@ export class InvoiceComponent {
                     try {
                         document.body.removeChild(link);
                         window.URL.revokeObjectURL(url);
-                    } catch (e) {}
+                    } catch {}
                 }, 1000);
                 return;
             }

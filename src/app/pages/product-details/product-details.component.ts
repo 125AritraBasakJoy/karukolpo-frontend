@@ -1,6 +1,6 @@
 import { Component, OnInit, signal, ChangeDetectionStrategy, computed, HostListener, inject, DestroyRef, ViewChild, ElementRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CommonModule, CurrencyPipe, NgOptimizedImage } from '@angular/common';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
 import { Title, Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -20,7 +20,6 @@ import { ImageModule } from 'primeng/image';
 import { GalleriaModule } from 'primeng/galleria';
 import { ComboService } from '../../core/services/combo/combo.service';
 import { ComboView } from '../../models/combo.model';
-import { ComboCardComponent } from '../../components/combo-card/combo-card.component';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { BundlePickerComponent } from '../../components/bundle-picker/bundle-picker.component';
 

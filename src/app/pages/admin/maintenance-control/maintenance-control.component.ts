@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CardModule } from 'primeng/card';
@@ -29,7 +29,7 @@ import { MaintenanceService, MaintenanceRead, SiteConfigService } from '../../..
   templateUrl: './maintenance-control.component.html',
   styleUrls: ['./maintenance-control.component.scss']
 })
-export class MaintenanceControlComponent implements OnInit, OnDestroy {
+export class MaintenanceControlComponent implements OnInit {
   private maintenanceService = inject(MaintenanceService);
   private siteConfigService = inject(SiteConfigService);
   private confirmationService = inject(ConfirmationService);
@@ -51,8 +51,6 @@ export class MaintenanceControlComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.loadState();
   }
-
-  ngOnDestroy() { }
 
   private loadState() {
     this.loading.set(true);

@@ -62,8 +62,8 @@ export class AppComponent implements OnInit {
       if (!window.location.pathname.startsWith('/admin')) {
         (window as any).dataLayer = (window as any).dataLayer || [];
         if (typeof (window as any).gtag !== 'function') {
-          (window as any).gtag = function () {
-            (window as any).dataLayer.push(arguments);
+          (window as any).gtag = function (...args: unknown[]) {
+            (window as any).dataLayer.push(args);
           };
         }
       }
@@ -160,8 +160,8 @@ export class AppComponent implements OnInit {
 
       (window as any).dataLayer = (window as any).dataLayer || [];
       if (typeof (window as any).gtag !== 'function') {
-        (window as any).gtag = function () {
-          (window as any).dataLayer.push(arguments);
+        (window as any).gtag = function (...args: unknown[]) {
+          (window as any).dataLayer.push(args);
         };
       }
       (window as any).gtag('js', new Date());

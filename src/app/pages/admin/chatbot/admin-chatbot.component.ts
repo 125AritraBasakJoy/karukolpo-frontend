@@ -17,7 +17,6 @@ import { OutSalesService } from '../../../core/services/out-sales/out-sales.serv
 import { Order } from '../../../models/order.model';
 import { Product } from '../../../models/product.model';
 import { Category } from '../../../models/category.model';
-import * as Models from '../../../models/analytics.model';
 
 export interface BreakdownItem {
   rank?: number;
@@ -286,7 +285,7 @@ export class AdminChatbotComponent implements OnInit, OnDestroy {
     const totalInventoryItems = this.allProducts.length;
     const totalCategoriesCount = this.allCategories.length;
 
-    let welcomeText = `Hello Admin! 👋 I am your **Karukolpo Live Intelligence Assistant**.\n\n` +
+    const welcomeText = `Hello Admin! 👋 I am your **Karukolpo Live Intelligence Assistant**.\n\n` +
       `• **📦 Orders in Record:** **${totalOrders}** orders\n` +
       `• **🏷️ Inventory Catalog:** **${totalInventoryItems}** handcrafted products\n` +
       `• **📁 Categories Active:** **${totalCategoriesCount}** categories\n` +
@@ -832,7 +831,7 @@ export class AdminChatbotComponent implements OnInit, OnDestroy {
    * 📊 TOTAL SALES VALUE & REVENUE SUMMARY
    */
   private respondWithTotalSalesValue(query: string): void {
-    const period = this.parsePeriod(query);
+    this.parsePeriod(query);
     const now = new Date();
     const todayStr = now.toDateString();
 
@@ -938,7 +937,7 @@ export class AdminChatbotComponent implements OnInit, OnDestroy {
   /**
    * 📁 CATEGORY TABLE INTELLIGENCE
    */
-  private respondWithCategoryPerformance(query: string): void {
+  private respondWithCategoryPerformance(_query: string): void {
     const totalCategories = this.allCategories.length;
     const catBreakdown: BreakdownItem[] = this.allCategories.map((c, idx) => ({
       rank: idx + 1,
@@ -1434,7 +1433,7 @@ export class AdminChatbotComponent implements OnInit, OnDestroy {
   /**
    * 📦 ORDER STATUS BREAKDOWN
    */
-  private respondWithOrderStatus(query: string): void {
+  private respondWithOrderStatus(_query: string): void {
     const counts = {
       pending: 0,
       processing: 0,

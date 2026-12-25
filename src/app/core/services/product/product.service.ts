@@ -765,7 +765,7 @@ export class ProductService {
     }
 
     // Determine final in-stock status
-    let isInStock = false;
+    let isInStock: boolean;
     if (data.is_in_stock !== undefined) {
       isInStock = !!data.is_in_stock;
     } else if (manualStatus === 'IN_STOCK') {

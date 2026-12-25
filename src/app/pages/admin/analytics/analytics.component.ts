@@ -1,4 +1,4 @@
-import { Component, OnInit, signal, computed, effect, inject, PLATFORM_ID, Inject } from '@angular/core';
+import { Component, signal, computed, effect, inject, PLATFORM_ID } from '@angular/core';
 import { CommonModule, isPlatformBrowser, DATE_PIPE_DEFAULT_OPTIONS } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -49,7 +49,7 @@ type AnalyticsTab = 'overview' | 'sales' | 'customers' | 'inventory' | 'traffic'
   templateUrl: './analytics.component.html',
   styleUrls: ['./analytics.component.scss', '../admin-styles.scss']
 })
-export class AnalyticsComponent implements OnInit {
+export class AnalyticsComponent {
   private analyticsService = inject(AnalyticsService);
   private productService = inject(ProductService);
   private trackingService = inject(TrackingService);
@@ -265,10 +265,6 @@ export class AnalyticsComponent implements OnInit {
     effect(() => {
       this.loadTabData();
     });
-  }
-
-  ngOnInit(): void {
-    // Initial fetch triggered by the signal effects
   }
 
   setTab(tab: AnalyticsTab): void {

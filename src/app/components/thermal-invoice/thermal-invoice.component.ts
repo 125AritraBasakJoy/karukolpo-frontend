@@ -71,7 +71,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
     this.renderBarcode();
   }
 
-  ngOnChanges(changes: SimpleChanges): void {
+  ngOnChanges(_changes: SimpleChanges): void {
     if (this.isBrowser) {
       setTimeout(() => this.renderBarcode(), 50);
     }
@@ -313,7 +313,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
       if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
         try {
           await (document as any).fonts.ready;
-        } catch (e) {}
+        } catch {}
       }
       const canvas = await this.generateThermalCanvas();
       const imgData = canvas.toDataURL('image/png');
@@ -352,7 +352,6 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
     ctx.fillStyle = '#000000';
 
     const fontMono = "'Courier New', Courier, 'Noto Sans Bengali', 'Hind Siliguri', monospace, sans-serif";
-    const fontSans = "'Segoe UI', 'Noto Sans Bengali', 'Hind Siliguri', 'Inter', -apple-system, sans-serif";
 
     let y = 20;
 
@@ -689,7 +688,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
           try {
             document.body.removeChild(link);
             window.URL.revokeObjectURL(url);
-          } catch (e) {}
+          } catch {}
         }, 1000);
         return;
       }
@@ -707,7 +706,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
 
     // Machine print via isolated document stream formatted specifically for 58mm rolls
     try {
-      let printContent = this.receiptElementRef.nativeElement.innerHTML;
+      const printContent = this.receiptElementRef.nativeElement.innerHTML;
 
       // Measure exact height from the actual rendered receipt DOM element (includes the 1-line gap)
       let estimatedHeightMm = 80;
@@ -1043,7 +1042,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
     setTimeout(() => {
       try {
         document.body.removeChild(iframe);
-      } catch (e) {}
+      } catch {}
     }, 60000);
   }
 
@@ -1059,7 +1058,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
     if (typeof document !== 'undefined' && (document as any).fonts?.ready) {
       try {
         await (document as any).fonts.ready;
-      } catch (e) {}
+      } catch {}
     }
     const result = await this.bluetoothPrinter.print(this.buildEscPosReceipt());
     if (result.success) {
@@ -1144,7 +1143,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
     const availableForRight = width - leftWidth - 16;
 
     let height = lineHeight + 4;
-    let lines: string[] = [];
+    const lines: string[] = [];
 
     if (rightWidth <= availableForRight) {
       lines.push(right);
@@ -1363,7 +1362,7 @@ export class ThermalInvoiceComponent implements AfterViewInit, OnChanges {
         const barcodeBytes = Array.from(rawOrderNo).map(c => c.charCodeAt(0));
         addBytes(0x1D, 0x6B, 73, barcodeBytes.length + 2, 0x7B, 0x42, ...barcodeBytes);
         bytes.push(0x0A);
-      } catch (e) {
+      } catch {
         addLine(`* ${rawOrderNo} *`);
       }
     }

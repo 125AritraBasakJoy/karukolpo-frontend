@@ -11,7 +11,6 @@ import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextarea } from 'primeng/inputtextarea';
 import { ToolbarModule } from 'primeng/toolbar';
 import { ToastModule } from 'primeng/toast';
 import { MessageService, ConfirmationService } from 'primeng/api';
@@ -49,7 +48,7 @@ import { SlugService, SlugSuggestionResponse, slugifyLocal, isValidBackendSlug }
     templateUrl: './category-manager.component.html',
     styleUrls: ['./category-manager.component.scss', '../admin-styles.scss']
 })
-export class CategoryManagerComponent implements OnInit {
+export class CategoryManagerComponent implements OnInit, OnDestroy {
     categoryDialog: boolean = false;
     categories = signal<Category[]>([]); // Changed to signal for consistency
     categoryForm: FormGroup;

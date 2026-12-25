@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { PLATFORM_ID, SimpleChange } from '@angular/core';
-import jsPDF from 'jspdf';
 import { ThermalInvoiceComponent } from './thermal-invoice.component';
 import { BluetoothPrinterService } from '../../core/services/bluetooth-printer/bluetooth-printer.service';
 
@@ -272,15 +271,18 @@ describe('ThermalInvoiceComponent', () => {
       it('should cover loadImageElement resolve and reject branches', async () => {
         const origImage = window.Image;
         let lastImg: any;
-        (window as any).Image = class {
-          crossOrigin = '';
-          complete = false;
-          naturalWidth = 0;
-          onload: (() => void) | null = null;
-          onerror: (() => void) | null = null;
-          set src(_v: string) {
-            lastImg = this;
-          }
+        (window as any).Image = function () {
+          const img: any = {
+            crossOrigin: '',
+            complete: false,
+            naturalWidth: 0,
+            onload: null as (() => void) | null,
+            onerror: null as (() => void) | null,
+            set src(_v: string) {
+              lastImg = img;
+            }
+          };
+          return img;
         };
 
         const p1 = (component as any).loadImageElement('a.png');

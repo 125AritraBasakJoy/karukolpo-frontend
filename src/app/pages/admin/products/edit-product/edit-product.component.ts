@@ -18,7 +18,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { DatePickerModule, DatePicker } from 'primeng/datepicker';
 import { TooltipModule } from 'primeng/tooltip';
 import { Product, ProductImage } from '../../../../models/product.model';
-import { firstValueFrom, forkJoin, of, Subject } from 'rxjs';
+import { firstValueFrom, of, Subject } from 'rxjs';
 import { catchError, map, switchMap, debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
 import { ValidationMessageComponent } from '../../../../components/validation-message/validation-message.component';
 import { SlugService, SlugSuggestionResponse, isValidBackendSlug, slugifyLocal } from '../../../../core/services/slug/slug.service';
@@ -319,7 +319,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
                 this.loadRelatedPins();
                 this.loading.set(false);
             },
-            error: (err) => {
+            error: () => {
                 this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load product' });
                 this.loading.set(false);
                 this.router.navigate(['/admin/dashboard/inventory']);

@@ -90,7 +90,7 @@ jobs:
 
       - name: Upload HTML Coverage Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-report
           path: coverage/karukolpo-frontend
@@ -172,7 +172,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload Production Dist Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: karukolpo-dist
           path: dist/karukolpo-frontend/browser

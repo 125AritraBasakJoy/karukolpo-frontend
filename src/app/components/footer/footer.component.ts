@@ -33,7 +33,7 @@ export class FooterComponent {
 
     constructor(@Inject(PLATFORM_ID) private platformId: Object) {}
 
-    navigateAndScroll(route: string) {
+    navigateAndScroll(_route: string) {
         if (!isPlatformBrowser(this.platformId)) return;
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });

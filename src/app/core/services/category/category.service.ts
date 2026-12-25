@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { Observable, forkJoin, of, from } from 'rxjs';
-import { map, catchError, tap, switchMap, mergeMap, toArray, shareReplay, finalize } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
+import { map, catchError, tap, switchMap, shareReplay, finalize } from 'rxjs/operators';
 import { Category } from '../../../models/category.model';
 import { Product } from '../../../models/product.model';
 import { ApiService } from '../api/api.service';

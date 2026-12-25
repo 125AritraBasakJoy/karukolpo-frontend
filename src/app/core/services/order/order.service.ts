@@ -151,7 +151,7 @@ export class OrderService {
   getOrders(
     optionsOrSkip: OrderQueryOptions | number = 0,
     limit = 100,
-    forceRefresh = false
+    _forceRefresh = false
   ): Observable<Order[]> {
     if (typeof optionsOrSkip === 'object') {
       return this.getOrdersWithCount(optionsOrSkip).pipe(map(res => res.items));
@@ -171,7 +171,7 @@ export class OrderService {
    * GET /orders/export.csv
    */
   exportOrdersCsv(filters: OrderQueryOptions = {}): Observable<Blob> {
-    const { skip, limit, ...filterOpts } = filters;
+    const { skip: _skip, limit: _limit, ...filterOpts } = filters;
     const qs = this.buildOrderQueryParams(filterOpts);
     return this.apiService.getBlob(`${API_ENDPOINTS.ORDERS.EXPORT_CSV}${qs}`).pipe(
       map(res => {
@@ -213,7 +213,7 @@ export class OrderService {
    * Normalize phone number to 11 digits (01XXXXXXXXX)
    */
   private normalizePhone(phone: string): string {
-    const cleaned = phone.replace(/[\s\-\(\)\+]/g, '');
+    const cleaned = phone.replace(/[\s()+-]/g, '');
     let norm = cleaned;
     if (norm.startsWith('88')) {
       norm = norm.substring(2);

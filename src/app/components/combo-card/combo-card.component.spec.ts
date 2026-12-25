@@ -185,7 +185,6 @@ describe('ComboCardComponent', () => {
     it('should emit configure for mix_and_match combos', () => {
       const addSpy = spyOn(component.addCombo, 'emit');
       const configSpy = spyOn(component.configure, 'emit');
-      const event = new MouseEvent('click');
 
       component.combo = makeCombo({ kind: 'mix_and_match' });
       fixture.detectChanges();

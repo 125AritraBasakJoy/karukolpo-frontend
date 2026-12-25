@@ -17,7 +17,7 @@ import { TagModule } from 'primeng/tag';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ProductService } from '../../core/services/product/product.service';
 import { DialogModule } from 'primeng/dialog';
-import { formatPaymentStatus, PaymentStatusInfo, PaymentStatus } from '../../models/payment.model';
+import { PaymentStatusInfo, PaymentStatus } from '../../models/payment.model';
 
 @Component({
   selector: 'app-track-order',
@@ -155,7 +155,7 @@ export class TrackOrderComponent {
     this.ordersList.set([]);
     this.currentOrderIndex.set(0);
 
-    const cleanPhone = this.orderId.replace(/[\s\-\(\)]/g, '');
+    const cleanPhone = this.orderId.replace(/[\s()-]/g, '');
     const isPhone = /^(\+?88)?0?1[3-9]\d{8}$/.test(cleanPhone);
 
     if (!isPhone) {
@@ -338,7 +338,7 @@ export class TrackOrderComponent {
   }
 
   private normalizePhoneNumber(phone: string): string {
-    const clean = phone.replace(/[\s\-\(\)\+]/g, '');
+    const clean = phone.replace(/[\s()+-]/g, '');
     let normalized = clean;
     if (normalized.startsWith('88')) {
       normalized = normalized.substring(2);

@@ -46,12 +46,12 @@ describe('BluetoothPrinterService', () => {
       gatt?: any;
       forget?: jasmine.Spy;
     } = {}) {
-      const listeners: Record<string, Function[]> = {};
+      const listeners: Record<string, (() => void)[]> = {};
       return {
         name: opts.name,
         gatt: opts.gatt,
         forget: opts.forget,
-        addEventListener: (evt: string, cb: Function) => {
+        addEventListener: (evt: string, cb: () => void) => {
           listeners[evt] = listeners[evt] || [];
           listeners[evt].push(cb);
         },

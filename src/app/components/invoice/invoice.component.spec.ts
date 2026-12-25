@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import jsPDF from 'jspdf';
 import { InvoiceComponent } from './invoice.component';
 
@@ -172,15 +172,18 @@ describe('InvoiceComponent', () => {
       const origImage = window.Image;
       spyOn(CanvasRenderingContext2D.prototype, 'drawImage');
       let lastImg: any;
-      (window as any).Image = class {
-        crossOrigin = '';
-        naturalWidth = 10;
-        naturalHeight = 10;
-        onload: (() => void) | null = null;
-        onerror: (() => void) | null = null;
-        set src(_val: string) {
-          lastImg = this;
-        }
+      (window as any).Image = function () {
+        const img: any = {
+          crossOrigin: '',
+          naturalWidth: 10,
+          naturalHeight: 10,
+          onload: null as (() => void) | null,
+          onerror: null as (() => void) | null,
+          set src(_val: string) {
+            lastImg = img;
+          }
+        };
+        return img;
       };
 
       try {
@@ -215,7 +218,7 @@ describe('InvoiceComponent', () => {
         payment_status: 'awaiting_verification',
         amount_due: -50,
         deliveryCharge: 120,
-        total: 123456789012345678,
+        total: 123456789012345,
         discount: 100,
         combo_savings: 50,
         created_at: '2026-05-10T10:00:00Z',

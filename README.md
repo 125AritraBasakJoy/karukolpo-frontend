@@ -5,34 +5,73 @@ Karukolpo is a premium E-commerce platform dedicated to showcasing and selling e
 ## 🌟 Key Features
 
 ### 🛍️ Customer Storefront
-- **Dynamic Home Page**: Featuring curated hero sections, featured products, and seasonal categories.
-- **Product Catalog**: Advanced filtering and search capabilities to explore handcrafted items.
-- **Seamless Cart Experience**: Real-time cart management with local storage persistence.
-- **Order Tracking**: Real-time status updates for placed orders.
-- **Responsive Design**: Optimized for mobile, tablet, and desktop viewing.
+- **Dynamic Home Page**: Curated hero sections, hot deals, best sellers, and seasonal categories with critical-CSS static shell for fast LCP.
+- **Product Catalog & Bundles**: Advanced filtering, search, category browsing, product details, and interactive **Combos / Mix-and-Match Bundle Picker**.
+- **Seamless Cart & Checkout**: Real-time cart and combo management, coupon/discount quoting, COD & bKash payment flows, and local storage persistence.
+- **Order Tracking & Invoices**: Real-time order status tracking, A4 PDF receipts, and bKash transaction resubmission.
+- **Marketing & Notices**: Site-wide announcement banners/modals, targeted offers with countdowns, journey/visit analytics, and idle-loaded GA4/GTM tracking.
+- **PWA & Maintenance Mode**: Installable PWA with service worker version checks and automatic maintenance-mode routing.
 
 ### 🛡️ Admin Portal
-- **Management Dashboard**: Visualized sales data and order statistics using Chart.js.
-- **Product & Category Management**: Full CRUD operations for products and categories.
-- **Inventory Tracking**: Real-time stock management with barcode generation (JsBarcode).
-- **Order Fulfillment**: Complete order lifecycle management from pending to delivered.
-- **Reporting Tools**: Export sales and inventory data to Excel (XLSX) or download invoices as PDF (jsPDF).
-- **Maintenance Control**: Toggle site-wide maintenance mode for scheduled updates.
+- **Analytics & AI Chatbot**: Interactive Chart.js dashboards (overview, sales, customers, inventory, traffic, funnel) and a voice-enabled **Admin AI Chatbot** for quick business queries.
+- **Product, Combo & Category Management**: Full CRUD with Quill rich text, image optimization/resizing, pinned products, and a multi-step **Combo Wizard**.
+- **Inventory & Out-Sales POS**: Real-time stock management, barcode generation (`JsBarcode`), and an **Out-Sales** POS flow for offline/social orders.
+- **Order Fulfillment & Thermal Printing**: Order lifecycle management, manual payment/refund ledger, CSV export, A4 PDF invoices, and **58mm Thermal Receipt** printing via browser or **Bluetooth / USB / Serial ESC/POS** printers.
+- **Storefront Controls**: Hot Deals, Best Sellers, Landing Page config, Site Notices, and Maintenance Mode toggles.
 
 ## 🏢 Frontend Architecture
 
-<img width="1024" height="559" alt="image" src="https://github.com/user-attachments/assets/bb81bfac-80df-461b-928b-78bfaf5618c6" />
+```mermaid
+flowchart LR
+    subgraph Client["Presentation Layer (Zoneless Angular 20)"]
+        direction TB
+        Storefront["Storefront Pages (11)\nHome, Catalog, Product Details, Combos,\nCart, Track Order, About, Maintenance, 404"]
+        Admin["Admin Portal (16)\nDashboard, Analytics, Chatbot, Orders, Out-Sales,\nInventory, Products, Combos, Categories, Settings"]
+        Shared["Shared Components (14)\nHeader, Footer, Cards, BundlePicker, Invoice,\nThermalInvoice, SiteNotice, TargetedOffer"]
+        Storefront --> Shared
+        Admin --> Shared
+    end
+
+    subgraph Core["Core Layer (Guards, Interceptors & Services)"]
+        direction TB
+        Guards["Route Guards\nmaintenanceGuard, authGuard"]
+        Services["Domain & Infra Services (24)\nAuth, Product, Category, Combo, Cart, Order,\nPayment, OutSales, Analytics, BluetoothPrinter,\nSiteNotice, Offers, Tracking/Gtag, Theme, PWA"]
+        Interceptors["HTTP Interceptor Chain\nbaseUrl -> loading -> auth -> deviceId -> maintenance"]
+        Guards --> Services
+        Services --> Interceptors
+    end
+
+    subgraph Edge["Proxy, Hosting & External Integrations"]
+        direction TB
+        Proxy["Caddy (:4200) / Netlify / Docker\nSPA Static + /api/* Reverse Proxy"]
+        Backend["Backend REST API\n(:8000 / api.karukolpocrafts.com)"]
+        Ext["Browser & 3rd-Party APIs\nPrimeNG v19, AG Grid, Chart.js, jsPDF,\nJsBarcode, Quill, Web Bluetooth/USB, GA4/GTM"]
+        Proxy --> Backend
+    end
+
+    Client --> Core
+    Interceptors --> Proxy
+    Core --> Ext
+```
+
+| Layer | Location | Responsibility |
+| :--- | :--- | :--- |
+| **Presentation** | `src/app/pages/`, `src/app/components/` | Standalone zoneless components for Customer Storefront (`maintenanceGuard`) and Admin Portal (`authGuard`), plus 14 reusable UI/printing components. |
+| **Core Services** | `src/app/core/services/` | Signal-based state, API clients (`*.api.ts`), cart/combo quoting, JWT refresh with `navigator.locks`, ESC/POS Bluetooth/USB printing, and analytics. |
+| **HTTP Pipeline** | `src/app/core/interceptors/` | Functional interceptors: `baseUrlInterceptor` → `loadingInterceptor` → `authInterceptor` → `deviceIdInterceptor` → `maintenanceInterceptor`. |
+| **Models & Utils** | `src/app/models/`, `src/app/utils/`, `src/app/core/utils/` | Typed domain models, client-side image downscaling, device ID generation, and HTML sanitization (`SafeHtmlPipe` + DOMPurify). |
+| **Edge & Proxy** | `Caddyfile`, `Caddyfile.prod`, `netlify.toml` | Same-origin `/api/*` reverse proxy on `:4200` (local LAN & Docker) and Netlify SPA/CSP headers in production. |
 
 ## 🛠️ Technologies Used
 
-- **Framework**: [Angular 20+](https://angular.io/)
-- **UI Components**: [PrimeNG](https://primeng.org/) & [PrimeFlex](https://primeflex.org/)
-- **Data Grids**: [AG Grid](https://www.ag-grid.com/) for high-performance data handling.
-- **Visualization**: [Chart.js](https://www.chartjs.org/) for business insights.
-- **Reporting**:
-  - [XLSX](https://github.com/SheetJS/sheetjs) for spreadsheet exports.
-  - [jsPDF](https://github.com/parallax/jsPDF) and [jsPDF-AutoTable](https://github.com/simonbengtsson/jspdf-autotable) for PDF generation.
-- **Utilities**: [RxJS](https://rxjs.dev/) for reactive state management.
+- **Framework**: [Angular 20](https://angular.dev/) (Standalone Components, Signals, Zoneless Change Detection, PWA Service Worker)
+- **UI & Styling**: [PrimeNG v19](https://primeng.org/) (`@primeuix/themes/lara`), [PrimeFlex](https://primeflex.org/), [PrimeIcons](https://primeng.org/icons)
+- **Data Grids & Charts**: [AG Grid](https://www.ag-grid.com/) & [Chart.js](https://www.chartjs.org/)
+- **Rich Text & Sanitization**: [Quill](https://quilljs.com/) & DOMPurify
+- **Invoices, PDF & Printing**: [jsPDF](https://github.com/parallax/jsPDF), [jsPDF-AutoTable](https://github.com/simonbengtsson/jspdf-autotable), [html2canvas](https://html2canvas.hertzen.com/), [JsBarcode](https://lindell.me/JsBarcode/), Web Bluetooth / WebUSB / Web Serial (ESC/POS)
+- **State & Async**: [RxJS](https://rxjs.dev/) & Angular Signals
+- **Analytics**: Google Analytics 4 (`GtagService`) & Google Tag Manager (`GTM-KRCVFWG2`)
+- **Tooling, Proxy & QA**: Caddy, Docker, Karma + Jasmine (100% per-file coverage), Playwright E2E, ESLint (`angular-eslint`), Husky
 
 ## 🚀 Getting Started
 
@@ -130,10 +169,11 @@ A Husky pre-push hook (`.husky/pre-push`) automatically runs `npm run typecheck 
 
 ## 🔄 CI/CD Pipeline
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs three jobs on pushes and pull requests:
-1. **`quality`**: TypeScript typecheck, ESLint, and `npm audit` security summary.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs four jobs on pushes and pull requests:
+1. **`quality`**: TypeScript typecheck (`npm run typecheck`), strict ESLint (`npm run lint:strict`, 0 warnings), and `npm audit --audit-level=high --omit=dev`.
 2. **`test-and-coverage`**: Karma `ChromeHeadlessCI` + 100% per-file coverage gate, HTML coverage artifact, `$GITHUB_STEP_SUMMARY` dashboard, and sticky PR coverage comment.
 3. **`build`**: Production bundle build, bundle size summary, and `dist` artifact upload.
+4. **`e2e`**: Playwright Chromium smoke tests (`npm run test:e2e`) against the built `dist/` bundle.
 
 ## 📄 License
 This project is proprietary and for internal use only.

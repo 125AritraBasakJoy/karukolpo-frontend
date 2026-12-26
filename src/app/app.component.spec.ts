@@ -213,10 +213,12 @@ describe('AppComponent', () => {
     (comp as any).initGoogleAnalytics();
   });
 
-  it('falls back to default GA measurement ID when environment.gaMeasurementId is empty', () => {
+  it('falls back to default GTM and GA measurement IDs when environment values are empty', () => {
+    const origGtmId = (environment as any).gtmId;
     const origGaId = (environment as any).gaMeasurementId;
     const origGtag = (window as any).gtag;
     const origDataLayer = (window as any).dataLayer;
+    (environment as any).gtmId = '';
     (environment as any).gaMeasurementId = '';
     const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => node);
 
@@ -225,8 +227,9 @@ describe('AppComponent', () => {
       (fixture.componentInstance as any).initGoogleAnalytics();
       expect(appendSpy).toHaveBeenCalled();
       const script = appendSpy.calls.mostRecent().args[0] as HTMLScriptElement;
-      expect(script.src).toContain('G-2LZ6GZQF66');
+      expect(script.src).toContain('gtm.js?id=GTM-KRCVFWG2');
     } finally {
+      (environment as any).gtmId = origGtmId;
       (environment as any).gaMeasurementId = origGaId;
       (window as any).gtag = origGtag;
       (window as any).dataLayer = origDataLayer;

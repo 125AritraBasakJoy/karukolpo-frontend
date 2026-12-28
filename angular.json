@@ -28,7 +28,12 @@
               "src/assets",
               "src/robots.txt",
               "src/manifest.webmanifest",
-              "src/icons"
+              "src/icons",
+              {
+                "glob": "ngsw-worker.js",
+                "input": "src/retired-worker",
+                "output": "/"
+              }
             ],
             "allowedCommonJsDependencies": [
               "canvg",
@@ -43,8 +48,7 @@
               "src/styles.scss"
             ],
             "scripts": [],
-            "outputMode": "static",
-            "serviceWorker": "ngsw-config.json"
+            "outputMode": "static"
           },
           "configurations": {
             "production": {

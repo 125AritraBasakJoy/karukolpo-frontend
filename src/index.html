@@ -8,6 +8,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
   <script>
+    // Retire the old service worker. It re-requested product images under a security policy
+    // that did not allow them, so returning visitors saw every image broken. If this page is
+    // still controlled by it, remove it and load once more, before anything is drawn.
+    // Keep this until traffic from before the fix has aged out (about 3 months).
+    (function () {
+      var sw = navigator.serviceWorker;
+      if (!sw || !sw.getRegistrations) return;
+      if (window.caches) {   // its leftover files, about 1.4 MB per visitor
+        caches.keys().then(function (names) {
+          names.forEach(function (n) { if (n.indexOf('ngsw:') === 0) caches.delete(n); });
+        }).catch(function () { /* nothing to clean */ });
+      }
+      sw.getRegistrations().then(function (regs) {
+        if (!regs.length) return;
+        var controlled = !!sw.controller;
+        return Promise.all(regs.map(function (r) { return r.unregister(); })).then(function () {
+          if (!controlled || sessionStorage.getItem('sw_retired')) return;   // never loop
+          sessionStorage.setItem('sw_retired', '1');
+          location.reload();
+        });
+      }).catch(function () { /* storage or worker API unavailable: nothing to repair */ });
+    })();
+  </script>
+
+  <script>
     // Prevent browser PWA install pop-ups automatically
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();

@@ -15,6 +15,7 @@ describe('CategoryProductsComponent', () => {
   let component: CategoryProductsComponent;
   let fixture: ComponentFixture<CategoryProductsComponent>;
   let params$: BehaviorSubject<Record<string, string>>;
+  let queryParams$: BehaviorSubject<Record<string, string>>;
   let categoryServiceSpy: jasmine.SpyObj<CategoryService>;
   let cartServiceSpy: jasmine.SpyObj<CartService>;
   let router: Router;
@@ -37,6 +38,7 @@ describe('CategoryProductsComponent', () => {
 
   beforeEach(async () => {
     params$ = new BehaviorSubject<Record<string, string>>({ id: 'protima' });
+    queryParams$ = new BehaviorSubject<Record<string, string>>({});
     categoryServiceSpy = jasmine.createSpyObj('CategoryService', ['getCategoryById', 'getProductsByCategory'], {
       categories: signal(sampleCategories)
     });
@@ -52,7 +54,7 @@ describe('CategoryProductsComponent', () => {
       providers: [
         provideNoopAnimations(),
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { params: params$.asObservable() } },
+        { provide: ActivatedRoute, useValue: { params: params$.asObservable(), queryParams: queryParams$.asObservable() } },
         { provide: CategoryService, useValue: categoryServiceSpy },
         { provide: ProductService, useValue: { getImageUrl: (u: string) => u || '' } },
         { provide: CartService, useValue: cartServiceSpy },
@@ -80,29 +82,66 @@ describe('CategoryProductsComponent', () => {
 
   it('should canonicalize URL when route id differs from category slug', () => {
     params$.next({ id: 'cat-1' });
-    expect(routerSpy).toHaveBeenCalledWith(['/category', 'protima'], { replaceUrl: true });
+    expect(routerSpy).toHaveBeenCalledWith(['/category', 'protima'], {
+      replaceUrl: true,
+      queryParamsHandling: 'preserve'
+    });
   });
 
-  it('should fetch products separately when category has no embedded products, null category, or error', () => {
+  it('should hydrate and sync filter state with query params', () => {
+    queryParams$.next({ q: 'lamp', price: 'under-300', availability: 'in_stock', sort: 'price_asc', first: '12' });
+    expect(component.searchQuery()).toBe('lamp');
+    expect(component.selectedPriceRange()).toBe('under-300');
+    expect(component.selectedAvailability()).toBe('in_stock');
+    expect(component.sortOrder()).toBe('price_asc');
+    expect(component.first()).toBe(12);
+
+    queryParams$.next({ first: '-3' });
+    expect(component.first()).toBe(0);
+    expect(component.selectedPriceRange()).toBe('all');
+    expect(component.selectedAvailability()).toBe('all');
+    expect(component.sortOrder()).toBe('featured');
+
+    component.onPageChange({ first: 12, rows: 12 });
+    expect(routerSpy).toHaveBeenCalledWith([], jasmine.objectContaining({
+      queryParams: jasmine.objectContaining({ first: '12' }),
+      replaceUrl: true
+    }));
+  });
+
+  it('should handle empty products, missing/404 categories, network errors, and retryLoad', () => {
+    component.retryLoad(); // no-op before any load
+
     categoryServiceSpy.getCategoryById.and.returnValue(of({ id: 'cat-2', name: 'Clay', slug: 'clay-pots', products: [] } as any));
     component.loadCategoryAndProducts('clay-pots');
     expect(categoryServiceSpy.getProductsByCategory).toHaveBeenCalledWith('cat-2');
 
     categoryServiceSpy.getCategoryById.and.returnValue(of({ name: 'NoId', slug: 'no-id', products: [] } as any));
     component.loadCategoryAndProducts('no-id');
-    expect(categoryServiceSpy.getProductsByCategory).toHaveBeenCalledWith('no-id');
+    expect(component.rawProducts()).toEqual([]);
+    expect(component.loading()).toBeFalse();
 
     categoryServiceSpy.getCategoryById.and.returnValue(of(null as any));
     component.loadCategoryAndProducts('missing');
-    expect(categoryServiceSpy.getProductsByCategory).toHaveBeenCalledWith('missing');
+    expect(component.notFound()).toBeTrue();
+    expect(component.loading()).toBeFalse();
 
-    categoryServiceSpy.getCategoryById.and.returnValue(throwError(() => new Error('err')));
+    categoryServiceSpy.getCategoryById.and.returnValue(throwError(() => ({ status: 404 })));
+    component.loadCategoryAndProducts('missing-404');
+    expect(component.notFound()).toBeTrue();
+
+    categoryServiceSpy.getCategoryById.and.returnValue(throwError(() => ({ status: 500 })));
+    component.loadCategoryAndProducts('net-err');
+    expect(component.loadError()).toBeTrue();
+
+    categoryServiceSpy.getCategoryById.and.returnValue(of({ id: 'cat-3', name: 'Recovered', slug: 'recovered', products: [] } as any));
     categoryServiceSpy.getProductsByCategory.and.returnValue(of(null as any));
-    component.loadCategoryAndProducts('err-id');
+    component.retryLoad();
+    expect(component.loadError()).toBeFalse();
     expect(component.rawProducts()).toEqual([]);
 
     categoryServiceSpy.getProductsByCategory.and.returnValue(throwError(() => new Error('fail')));
-    component.loadCategoryAndProducts('err-id');
+    component.loadCategoryAndProducts('net-err');
     expect(component.loading()).toBeFalse();
   });
 

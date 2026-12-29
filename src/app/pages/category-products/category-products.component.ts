@@ -15,6 +15,7 @@ import { SelectModule } from 'primeng/select';
 import { DrawerModule } from 'primeng/drawer';
 import { PaginatorModule } from 'primeng/paginator';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { NotFoundComponent } from '../not-found/not-found.component';
 
 @Component({
     selector: 'app-category-products',
@@ -29,7 +30,8 @@ import { ProductCardComponent } from '../../components/product-card/product-card
         DrawerModule,
         PaginatorModule,
         RouterLink,
-        ProductCardComponent
+        ProductCardComponent,
+        NotFoundComponent
     ],
     templateUrl: './category-products.component.html',
     styleUrls: ['./category-products.component.scss'],
@@ -39,6 +41,9 @@ export class CategoryProductsComponent implements OnInit {
     category = signal<Category | null>(null);
     rawProducts = signal<Product[]>([]);
     loading = signal<boolean>(true);
+    notFound = signal<boolean>(false);
+    loadError = signal<boolean>(false);
+    private lastCategoryId = '';
 
     // Search & Filter signals
     searchQuery = signal<string>('');
@@ -157,10 +162,21 @@ export class CategoryProductsComponent implements OnInit {
     ) { }
 
     ngOnInit() {
+        this.route.queryParams.subscribe(params => {
+            const parsedFirst = Number.parseInt(params['first'] || '0', 10);
+            this.first.set(Number.isFinite(parsedFirst) && parsedFirst > 0 ? parsedFirst : 0);
+            this.searchQuery.set(params['q'] || '');
+            this.selectedPriceRange.set(params['price'] || 'all');
+            this.selectedAvailability.set(params['availability'] === 'in_stock' ? 'in_stock' : 'all');
+            this.sortOrder.set(params['sort'] || 'featured');
+        });
+
         this.route.params.subscribe(params => {
             const id = params['id'];
             if (id) {
-                this.first.set(0);
+                if (this.lastCategoryId && this.lastCategoryId !== id) {
+                    this.first.set(0);
+                }
                 if (isPlatformBrowser(this.platformId)) {
                     window.scrollTo({ top: 0, behavior: 'instant' });
                 }
@@ -171,6 +187,9 @@ export class CategoryProductsComponent implements OnInit {
 
     loadCategoryAndProducts(id: string) {
         this.loading.set(true);
+        this.notFound.set(false);
+        this.loadError.set(false);
+        this.lastCategoryId = id;
 
         this.categoryService.getCategoryById(id).subscribe({
             next: (cat) => {
@@ -179,23 +198,41 @@ export class CategoryProductsComponent implements OnInit {
                     this.updateSeo(cat);
 
                     if (cat.slug && id !== cat.slug) {
-                        this.router.navigate(['/category', cat.slug], { replaceUrl: true });
+                        this.router.navigate(['/category', cat.slug], {
+                            replaceUrl: true,
+                            queryParamsHandling: 'preserve'
+                        });
                     }
 
                     if (cat.products && cat.products.length > 0) {
                         this.rawProducts.set(cat.products);
                         this.loading.set(false);
+                    } else if (cat.id) {
+                        this.fetchProductsSeparately(cat.id);
                     } else {
-                        this.fetchProductsSeparately(cat.id || id);
+                        this.rawProducts.set([]);
+                        this.loading.set(false);
                     }
                 } else {
-                    this.fetchProductsSeparately(id);
+                    this.notFound.set(true);
+                    this.loading.set(false);
                 }
             },
-            error: () => {
-                this.fetchProductsSeparately(id);
+            error: (err) => {
+                this.loading.set(false);
+                if (err?.status === 404) {
+                    this.notFound.set(true);
+                } else {
+                    this.loadError.set(true);
+                }
             }
         });
+    }
+
+    retryLoad(): void {
+        if (this.lastCategoryId) {
+            this.loadCategoryAndProducts(this.lastCategoryId);
+        }
     }
 
     private fetchProductsSeparately(id: string) {
@@ -236,21 +273,25 @@ export class CategoryProductsComponent implements OnInit {
     onSearchInput(val: string) {
         this.first.set(0);
         this.searchQuery.set(val);
+        this.syncQueryParams();
     }
 
     onPriceRangeChange(val: string) {
         this.first.set(0);
         this.selectedPriceRange.set(val);
+        this.syncQueryParams();
     }
 
     onSortChange(val: string) {
         this.first.set(0);
         this.sortOrder.set(val);
+        this.syncQueryParams();
     }
 
     setAvailability(avail: any) {
         this.first.set(0);
         this.selectedAvailability.set(avail as 'all' | 'in_stock');
+        this.syncQueryParams();
     }
 
     isCategorySelected(catId: any): boolean {
@@ -268,6 +309,7 @@ export class CategoryProductsComponent implements OnInit {
         this.draftPriceRange.set('all');
         this.draftAvailability.set('all');
         this.draftSortOrder.set('featured');
+        this.syncQueryParams();
     }
 
     openMobileFilters() {
@@ -296,6 +338,8 @@ export class CategoryProductsComponent implements OnInit {
             const targetCat = this.categories().find(c => String(c.id) === String(targetCatId));
             const slug = targetCat ? (targetCat.slug || targetCat.id) : targetCatId;
             this.router.navigate(['/category', slug]);
+        } else {
+            this.syncQueryParams();
         }
     }
 
@@ -314,9 +358,25 @@ export class CategoryProductsComponent implements OnInit {
     onPageChange(event: any) {
         this.first.set(event.first);
         this.rows.set(event.rows);
+        this.syncQueryParams();
         if (isPlatformBrowser(this.platformId)) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
+    }
+
+    private syncQueryParams(): void {
+        const queryParams: Record<string, string | null> = {
+            q: this.searchQuery().trim() || null,
+            price: this.selectedPriceRange() !== 'all' ? this.selectedPriceRange() : null,
+            availability: this.selectedAvailability() !== 'all' ? this.selectedAvailability() : null,
+            sort: this.sortOrder() !== 'featured' ? this.sortOrder() : null,
+            first: this.first() > 0 ? String(this.first()) : null
+        };
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams,
+            replaceUrl: true
+        });
     }
 
     showProductDetails(product: Product) {

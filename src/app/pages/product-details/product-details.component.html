@@ -20,6 +20,15 @@
     </div>
   </div>
 
+  <app-not-found *ngIf="!loading() && notFound()"></app-not-found>
+
+  <div *ngIf="!loading() && loadError()" class="container max-w-1200 py-8 px-3 text-center">
+    <i class="pi pi-wifi text-4xl text-500 mb-3 block"></i>
+    <h2 class="text-2xl font-bold mb-2">Unable to load product</h2>
+    <p class="text-600 mb-4">Please check your internet connection and try again.</p>
+    <button pButton label="Try Again" icon="pi pi-refresh" (click)="retryLoad()"></button>
+  </div>
+
   <div *ngIf="!loading() && product()" class="container max-w-1200 py-4 px-3 md:px-4">
     <!-- Breadcrumb Bar -->
     <nav class="artisan-breadcrumbs mb-4" aria-label="Breadcrumb">

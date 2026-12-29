@@ -87,3 +87,11 @@
   NETLIFY_SKIP_ANGULAR_SSR = "1"
   NETLIFY_ANGULAR_IS_STATIC = "1"
   NETLIFY_SKIP_ANGULAR_RUNTIME = "1"
+
+[[edge_functions]]
+  path = "/products/*"
+  function = "seo-meta"
+
+[[edge_functions]]
+  path = "/category/*"
+  function = "seo-meta"

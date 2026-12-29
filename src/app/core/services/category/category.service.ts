@@ -132,13 +132,7 @@ export class CategoryService {
      */
     getCategoryById(id: string): Observable<Category | undefined> {
         return this.apiService.get<any>(API_ENDPOINTS.CATEGORIES.GET_BY_ID(id)).pipe(
-            map(cat => this.mapBackendToFrontend(cat)),
-            catchError(() => {
-                return new Observable<Category | undefined>(observer => {
-                    observer.next(undefined);
-                    observer.complete();
-                });
-            })
+            map(cat => this.mapBackendToFrontend(cat))
         );
     }
 

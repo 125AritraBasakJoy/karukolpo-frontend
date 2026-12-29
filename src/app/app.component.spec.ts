@@ -79,7 +79,10 @@ describe('AppComponent', () => {
       ? spyOn(navigator.serviceWorker, 'getRegistrations').and.resolveTo([{ unregister: unregisterSpy } as any])
       : null;
 
-    const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => node);
+    const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => {
+      if (node?.tagName === 'SCRIPT') return node;
+      return HTMLElement.prototype.appendChild.call(document.head, node);
+    });
 
     try {
       const fixture = createComponent('browser');
@@ -117,12 +120,20 @@ describe('AppComponent', () => {
       expect(comp.isAdminRoute).toBeTrue();
       expect(document.querySelector('html')?.classList.contains('dark-mode')).toBeTrue();
       expect(journeySpy.track).toHaveBeenCalledWith('page_view', { path: '/admin/orders?tab=1#top' });
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://karukolpocrafts.com/admin/orders');
 
       routerEvents$.next(new NavigationEnd(3, '/products', ''));
       expect(comp.isAdminRoute).toBeFalse();
       expect(document.querySelector('html')?.classList.contains('dark-mode')).toBeFalse();
       expect(journeySpy.track).toHaveBeenCalledWith('page_view', { path: '/products' });
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://karukolpocrafts.com/products');
+
+      (comp as any).updateCanonicalUrl('about');
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://karukolpocrafts.com/about');
+      (comp as any).updateCanonicalUrl('');
+      expect(document.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://karukolpocrafts.com/');
     } finally {
+      document.querySelector('link[rel="canonical"]')?.remove();
       (window as any).requestIdleCallback = origRIC;
       (window as any).gtag = origGtag;
       (window as any).dataLayer = origDataLayer;
@@ -136,7 +147,10 @@ describe('AppComponent', () => {
     delete (window as any).requestIdleCallback;
     jasmine.clock().install();
 
-    const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => node);
+    const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => {
+      if (node?.tagName === 'SCRIPT') return node;
+      return HTMLElement.prototype.appendChild.call(document.head, node);
+    });
 
     try {
       const fixture = createComponent('browser');
@@ -220,7 +234,10 @@ describe('AppComponent', () => {
     const origDataLayer = (window as any).dataLayer;
     (environment as any).gtmId = '';
     (environment as any).gaMeasurementId = '';
-    const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => node);
+    const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => {
+      if (node?.tagName === 'SCRIPT') return node;
+      return HTMLElement.prototype.appendChild.call(document.head, node);
+    });
 
     try {
       const fixture = createComponent('browser');

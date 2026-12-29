@@ -15,7 +15,7 @@ import { TargetedOfferComponent } from './components/targeted-offer/targeted-off
 import { SiteNoticeComponent } from './components/site-notice/site-notice.component';
 import { SiteNoticeModalComponent } from './components/site-notice/site-notice-modal.component';
 import { SiteNoticeService } from './core/services/site-notice/site-notice.service';
-import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { CommonModule, DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { LoadingComponent } from './components/loading/loading.component';
 import { environment } from '../environments/environment';
 import { filter } from 'rxjs/operators';
@@ -52,6 +52,7 @@ export class AppComponent implements OnInit {
     private maintenanceService: MaintenanceService,
     private pwaInstallService: PwaInstallService,
     private siteNoticeService: SiteNoticeService,
+    @Inject(DOCUMENT) private document: Document,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -119,6 +120,7 @@ export class AppComponent implements OnInit {
     ).subscribe((event: any) => {
       const url = event.urlAfterRedirects || event.url;
       this.checkRoute(url);
+      this.updateCanonicalUrl(url);
       this.journeyService.track('page_view', { path: url });
     });
 
@@ -126,6 +128,19 @@ export class AppComponent implements OnInit {
   }
 
   private gaInitialized = false;
+
+  private updateCanonicalUrl(url: string): void {
+    const path = (url || '/').split('?')[0].split('#')[0];
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    const canonicalHref = `https://karukolpocrafts.com${normalizedPath}`;
+    let link = this.document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!link) {
+      link = this.document.createElement('link');
+      link.setAttribute('rel', 'canonical');
+      this.document.head.appendChild(link);
+    }
+    link.setAttribute('href', canonicalHref);
+  }
 
   private initGoogleAnalyticsOnIdle() {
     if (!isPlatformBrowser(this.platformId) || this.gaInitialized) return;

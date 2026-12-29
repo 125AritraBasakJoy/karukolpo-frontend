@@ -174,10 +174,6 @@ export class ProductService {
           this.productMap.set(product.id, product);
         }
         return product;
-      }),
-      catchError(err => {
-        console.error(`Failed to fetch product by ID ${id}:`, err);
-        return of(undefined);
       })
     );
   }

@@ -47,5 +47,8 @@ describe('Slug helpers & SlugService', () => {
 
     service.getSuggestion('category', { name: ' Clay ', slug: ' clay-1 ' }).subscribe();
     expect(apiSpy.get).toHaveBeenCalledWith('admin/slug-suggestion?kind=category&name=Clay&slug=clay-1');
+
+    service.getSuggestion('product', { name: 'Pot', excludeId: 'p1' }).subscribe();
+    expect(apiSpy.get).toHaveBeenCalledWith('admin/slug-suggestion?kind=product&name=Pot&exclude_id=p1');
   });
 });

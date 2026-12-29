@@ -132,7 +132,7 @@ describe('CATEGORIES_API & CategoryService', () => {
     expect(res2.find((c: any) => c.id === '').children[0].name).toBe('Camel');
   });
 
-  it('getCategoryById maps category and returns undefined on error', () => {
+  it('getCategoryById maps category and propagates errors', () => {
     const svc = setup('server');
     apiSpy.get.and.returnValue(of({ id: 7, name: 'Shora', children: [{ id: 8, name: 'Mini' }] }));
     let cat: any;
@@ -140,9 +140,10 @@ describe('CATEGORIES_API & CategoryService', () => {
     expect(cat.id).toBe('7');
     expect(cat.children[0].id).toBe('8');
 
-    apiSpy.get.and.returnValue(throwError(() => new Error('404')));
-    svc.getCategoryById('404').subscribe(v => (cat = v));
-    expect(cat).toBeUndefined();
+    apiSpy.get.and.returnValue(throwError(() => ({ status: 404 })));
+    let caught: any;
+    svc.getCategoryById('404').subscribe({ error: err => (caught = err) });
+    expect(caught.status).toBe(404);
   });
 
   it('addCategory, updateCategory, and deleteCategory call API and refresh cache', () => {

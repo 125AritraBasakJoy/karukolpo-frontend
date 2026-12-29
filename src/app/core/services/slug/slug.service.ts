@@ -75,11 +75,17 @@ export function validateSlugLocal(slug: string): string | null {
 export class SlugService {
   constructor(private apiService: ApiService) { }
 
-  getSuggestion(kind: SlugKind, options: { name?: string; slug?: string } = {}): Observable<SlugSuggestionResponse> {
+  getSuggestion(
+    kind: SlugKind,
+    options: { name?: string; slug?: string; excludeId?: string | number } = {}
+  ): Observable<SlugSuggestionResponse> {
     const params = new URLSearchParams();
     params.append('kind', kind);
     if (options.name && options.name.trim()) params.append('name', options.name.trim());
     if (options.slug && options.slug.trim()) params.append('slug', options.slug.trim());
+    if (options.excludeId !== undefined && options.excludeId !== null && String(options.excludeId).trim()) {
+      params.append('exclude_id', String(options.excludeId).trim());
+    }
     const qs = params.toString();
     return this.apiService.get<SlugSuggestionResponse>(`admin/slug-suggestion?${qs}`);
   }

@@ -268,13 +268,24 @@ describe('ProductDetailsComponent', () => {
     // No id in paramMap
     paramMap$.next(convertToParamMap({}));
 
+    component.retryLoad(); // no-op if no previous product id
+
     productServiceSpy.getProductById.and.returnValue(of(null as any));
     component.loadProduct('missing');
-    expect(messageServiceSpy.add).toHaveBeenCalledWith(jasmine.objectContaining({ detail: 'Product not found' }));
+    expect(component.notFound()).toBeTrue();
 
-    productServiceSpy.getProductById.and.returnValue(throwError(() => new Error('fail')));
+    productServiceSpy.getProductById.and.returnValue(throwError(() => ({ status: 404 })));
+    component.loadProduct('missing-404');
+    expect(component.notFound()).toBeTrue();
+
+    productServiceSpy.getProductById.and.returnValue(throwError(() => ({ status: 500 })));
     component.loadProduct('fail');
-    expect(messageServiceSpy.add).toHaveBeenCalledWith(jasmine.objectContaining({ detail: 'Failed to load product' }));
+    expect(component.loadError()).toBeTrue();
+
+    productServiceSpy.getProductById.and.returnValue(of(mainProduct));
+    component.retryLoad();
+    expect(component.loadError()).toBeFalse();
+    expect(component.product()?.id).toBe('p1');
   });
 
   it('should handle errors and null responses in combos, fbt, and related products', () => {

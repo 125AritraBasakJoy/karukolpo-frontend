@@ -22,6 +22,7 @@ import { ComboService } from '../../core/services/combo/combo.service';
 import { ComboView } from '../../models/combo.model';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { BundlePickerComponent } from '../../components/bundle-picker/bundle-picker.component';
+import { NotFoundComponent } from '../not-found/not-found.component';
 
 @Component({
   selector: 'app-product-details',
@@ -40,7 +41,8 @@ import { BundlePickerComponent } from '../../components/bundle-picker/bundle-pic
     ImageModule,
     GalleriaModule,
     ProductCardComponent,
-    BundlePickerComponent
+    BundlePickerComponent,
+    NotFoundComponent
   ],
   templateUrl: './product-details.component.html',
   styleUrls: ['./product-details.component.scss'],
@@ -58,6 +60,9 @@ export class ProductDetailsComponent implements OnInit {
   mixPickerVisible = signal<boolean>(false);
 
   loading = signal<boolean>(true);
+  notFound = signal<boolean>(false);
+  loadError = signal<boolean>(false);
+  private lastProductId = '';
   loadingRelated = signal<boolean>(false);
   activeImageIndex = signal<number>(0);
   displayGalleria = signal<boolean>(false);
@@ -376,7 +381,10 @@ export class ProductDetailsComponent implements OnInit {
 
   loadProduct(id: string | number) {
     this.loading.set(true);
+    this.notFound.set(false);
+    this.loadError.set(false);
     const pid = id.toString();
+    this.lastProductId = pid;
 
     this.productService.getProductById(pid).subscribe({
       next: (product) => {
@@ -404,16 +412,26 @@ export class ProductDetailsComponent implements OnInit {
             });
           }
         } else {
-          this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Product not found' });
+          this.notFound.set(true);
         }
         this.loading.set(false);
       },
       error: (err) => {
         console.error('Failed to load product', err);
         this.loading.set(false);
-        this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Failed to load product' });
+        if (err?.status === 404) {
+          this.notFound.set(true);
+        } else {
+          this.loadError.set(true);
+        }
       }
     });
+  }
+
+  retryLoad(): void {
+    if (this.lastProductId) {
+      this.loadProduct(this.lastProductId);
+    }
   }
 
   updateSeo(product: Product) {
@@ -421,20 +439,10 @@ export class ProductDetailsComponent implements OnInit {
     this.titleService.setTitle(title);
     const plainDescription = product.description?.replace(/<[^>]*>/g, '').substring(0, 160) || 'Handmade crafts from Karukolpo';
     this.metaService.updateTag({ name: 'description', content: plainDescription });
-    const canonicalUrl = this.buildCanonicalUrl(`/products/${product.slug || product.id}`);
-    if (canonicalUrl) {
-      this.metaService.updateTag({ rel: 'canonical', href: canonicalUrl }, 'rel="canonical"');
-    }
     this.metaService.updateTag({ property: 'og:title', content: title });
     this.metaService.updateTag({ property: 'og:description', content: plainDescription });
     this.metaService.updateTag({ property: 'og:image', content: product.imageUrl || '' });
     this.metaService.updateTag({ property: 'og:type', content: 'product' });
-  }
-
-  private buildCanonicalUrl(path: string): string | null {
-    /* istanbul ignore if -- SSR-only branch unreachable in browser Karma */
-    if (typeof window === 'undefined' || !window.location) return null;
-    return `${window.location.origin}${path}`;
   }
 
   loadRelatedProducts(id: string | number) {

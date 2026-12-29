@@ -136,7 +136,10 @@ export class CategoryManagerComponent implements OnInit, OnDestroy {
                     return of(null);
                 }
                 this.slugChecking.set(true);
-                return this.slugService.getSuggestion('category', { name: trimmed }).pipe(
+                const reqOptions = this.currentCategoryId
+                    ? { name: trimmed, excludeId: this.currentCategoryId }
+                    : { name: trimmed };
+                return this.slugService.getSuggestion('category', reqOptions).pipe(
                     map(res => ({ kind: 'success' as const, res, name: trimmed })),
                     catchError(() => of({ kind: 'error' as const, name: trimmed }))
                 );
@@ -161,19 +164,25 @@ export class CategoryManagerComponent implements OnInit, OnDestroy {
 
         slugControl?.valueChanges.pipe(
             debounceTime(450),
-            distinctUntilChanged(),
             switchMap(slug => {
                 this.slugServerStatus.set(null);
                 const trimmed = slug?.trim() || '';
                 if (!trimmed) {
-                    // Admin cleared the slug: restore auto-sync mode
+                    // Admin cleared the slug: restore auto-sync mode and fetch a fresh suggestion
                     this.slugTouched = false;
-                    this.slugChecking.set(false);
                     const currentName = nameControl?.value?.trim();
-                    if (currentName) {
-                        nameControl?.setValue(currentName);
+                    if (!currentName) {
+                        this.slugChecking.set(false);
+                        return of(null);
                     }
-                    return of(null);
+                    this.slugChecking.set(true);
+                    const reqOptions = this.currentCategoryId
+                        ? { name: currentName, excludeId: this.currentCategoryId }
+                        : { name: currentName };
+                    return this.slugService.getSuggestion('category', reqOptions).pipe(
+                        map(res => ({ kind: 'success' as const, res, applySuggestion: true })),
+                        catchError(() => of({ kind: 'error' as const }))
+                    );
                 }
                 this.slugTouched = true;
                 // Bangla/mixed input is never flagged — only check availability
@@ -183,8 +192,11 @@ export class CategoryManagerComponent implements OnInit, OnDestroy {
                     return of(null);
                 }
                 this.slugChecking.set(true);
-                return this.slugService.getSuggestion('category', { slug: trimmed }).pipe(
-                    map(res => ({ kind: 'success' as const, res })),
+                const reqOptions = this.currentCategoryId
+                    ? { slug: trimmed, excludeId: this.currentCategoryId }
+                    : { slug: trimmed };
+                return this.slugService.getSuggestion('category', reqOptions).pipe(
+                    map(res => ({ kind: 'success' as const, res, applySuggestion: false })),
                     catchError(() => of({ kind: 'error' as const }))
                 );
             }),
@@ -193,6 +205,9 @@ export class CategoryManagerComponent implements OnInit, OnDestroy {
             if (!result) return;
             this.slugChecking.set(false);
             if (result.kind === 'success') {
+                if (result.applySuggestion) {
+                    slugControl?.setValue(result.res.suggestion || '', { emitEvent: false });
+                }
                 this.slugServerStatus.set(result.res);
                 this.slugServerUnavailable.set(false);
             } else {
@@ -279,6 +294,7 @@ export class CategoryManagerComponent implements OnInit, OnDestroy {
         this.categoryForm.patchValue(category, { emitEvent: false });
         this.currentCategoryId = category.id;
         this.resetSlugState();
+        this.slugTouched = Boolean(category.id);
         this.categoryDialog = true;
     }
 

@@ -175,7 +175,8 @@ export class EditProductComponent implements OnInit, OnDestroy {
                     return of(null);
                 }
                 this.slugChecking.set(true);
-                return this.slugService.getSuggestion('product', { name: trimmed }).pipe(
+                const excludeId = this.productId || undefined;
+                return this.slugService.getSuggestion('product', { name: trimmed, excludeId }).pipe(
                     map(res => ({ kind: 'success' as const, res, name: trimmed })),
                     catchError(() => of({ kind: 'error' as const, name: trimmed }))
                 );
@@ -208,7 +209,8 @@ export class EditProductComponent implements OnInit, OnDestroy {
                     return of(null);
                 }
                 this.slugChecking.set(true);
-                return this.slugService.getSuggestion('product', { slug: trimmed }).pipe(
+                const excludeId = this.productId || undefined;
+                return this.slugService.getSuggestion('product', { slug: trimmed, excludeId }).pipe(
                     map(res => ({ kind: 'success' as const, res })),
                     catchError(() => of({ kind: 'error' as const }))
                 );
@@ -289,7 +291,7 @@ export class EditProductComponent implements OnInit, OnDestroy {
                     discount_ends_at: this.formatDateForInput(product.discount_ends_at)
                 };
                 this.originalSlug = product.slug || '';
-                this.slugTouched = false;
+                this.slugTouched = true;
                 this.slugServerStatus.set(null);
                 this.slugChecking.set(false);
                 this.inventoryForm.stock = product.stock || 0;

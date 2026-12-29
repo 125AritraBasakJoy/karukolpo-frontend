@@ -151,9 +151,18 @@ describe('EditProductComponent', () => {
 
   it('should handle slug input, name model change, discount preview, and formatDateForInput', fakeAsync(() => {
     createComp();
+    // Existing product: changing name alone does not touch the slug
     component.onNameModelChange('New Clay Pot');
     tick(450);
+    expect(component.productForm.slug).toBe('clay-pot');
+    expect(slugServiceSpy.getSuggestion).not.toHaveBeenCalled();
+
+    // Clearing the slug restores auto-sync with product name and passes excludeId
+    component.productForm.slug = '';
+    component.onSlugInput();
+    tick(450);
     expect(component.productForm.slug).toBe('clay-pot-2');
+    expect(slugServiceSpy.getSuggestion).toHaveBeenCalledWith('product', { name: 'Clay Pot', excludeId: 'p1' });
 
     slugServiceSpy.getSuggestion.and.returnValue(of({ suggestion: '', available: true } as any));
     component.onNameModelChange('Empty Sug');
@@ -192,6 +201,18 @@ describe('EditProductComponent', () => {
     component.onSlugInput();
     tick(450);
     expect(component.slugServerUnavailable()).toBeTrue();
+
+    // Cover excludeId=undefined branch when productId is null
+    component.productId = null;
+    component.slugTouched = false;
+    component.onNameModelChange('No Id Pot');
+    tick(450);
+    expect(slugServiceSpy.getSuggestion).toHaveBeenCalledWith('product', { name: 'No Id Pot', excludeId: undefined });
+    component.productForm.slug = 'no-id-slug';
+    component.onSlugInput();
+    tick(450);
+    expect(slugServiceSpy.getSuggestion).toHaveBeenCalledWith('product', { slug: 'no-id-slug', excludeId: undefined });
+    component.productId = 'p1';
 
     // Invalid or same-as-original slug skips API
     slugServiceSpy.getSuggestion.calls.reset();

@@ -67,6 +67,7 @@ export class AllProductsComponent implements OnInit, OnDestroy {
 
     private searchSubject = new Subject<string>();
     private searchSubscription?: Subscription;
+    private lastFetchedKey = '';
 
     sortOptions = [
         { label: 'Featured / Newest', value: 'newest' },
@@ -145,20 +146,23 @@ export class AllProductsComponent implements OnInit, OnDestroy {
             debounceTime(350),
             distinctUntilChanged()
         ).subscribe(() => {
+            this.syncQueryParams();
             this.fetchProducts();
         });
 
         this.route.queryParams.subscribe(params => {
-            this.first.set(0);
-            if (params['filter']) {
-                this.filterType.set(params['filter']);
-            } else {
-                this.filterType.set(null);
-            }
+            const parsedFirst = Number.parseInt(params['first'] || '0', 10);
+            this.first.set(Number.isFinite(parsedFirst) && parsedFirst > 0 ? parsedFirst : 0);
+            this.filterType.set(params['filter'] || null);
             this.searchQuery.set(params['q'] || '');
             this.selectedCategoryId.set(params['category'] || null);
+            this.selectedPriceRange.set(params['price'] || 'all');
+            this.selectedAvailability.set(params['availability'] === 'in_stock' ? 'in_stock' : 'all');
+            this.sortOrder.set(params['sort'] || 'newest');
             this.updateSeo();
-            this.fetchProducts();
+            if (!this.lastFetchedKey || this.getFilterKey() !== this.lastFetchedKey) {
+                this.fetchProducts();
+            }
         });
     }
 
@@ -175,18 +179,21 @@ export class AllProductsComponent implements OnInit, OnDestroy {
     onCategoryChange(catId: string | null) {
         this.first.set(0);
         this.selectedCategoryId.set(catId);
+        this.syncQueryParams();
         this.fetchProducts();
     }
 
     onSortChange(sort: string) {
         this.first.set(0);
         this.sortOrder.set(sort);
+        this.syncQueryParams();
         this.fetchProducts();
     }
 
     onPriceRangeChange(range: string) {
         this.first.set(0);
         this.selectedPriceRange.set(range);
+        this.syncQueryParams();
         this.fetchProducts();
     }
 
@@ -198,6 +205,7 @@ export class AllProductsComponent implements OnInit, OnDestroy {
     setAvailability(avail: any) {
         this.first.set(0);
         this.selectedAvailability.set(avail as 'all' | 'in_stock');
+        this.syncQueryParams();
         this.fetchProducts();
     }
 
@@ -214,6 +222,7 @@ export class AllProductsComponent implements OnInit, OnDestroy {
     }
 
     fetchProducts() {
+        this.lastFetchedKey = this.getFilterKey();
         this.loading.set(true);
 
         const filter = this.filterType();
@@ -378,6 +387,7 @@ export class AllProductsComponent implements OnInit, OnDestroy {
         this.selectedAvailability.set(this.draftAvailability());
         this.sortOrder.set(this.draftSortOrder());
         this.isMobileFilterOpen.set(false);
+        this.syncQueryParams();
         this.fetchProducts();
         if (isPlatformBrowser(this.platformId)) {
             setTimeout(() => {
@@ -398,6 +408,7 @@ export class AllProductsComponent implements OnInit, OnDestroy {
     onPageChange(event: any) {
         this.first.set(event.first);
         this.rows.set(event.rows);
+        this.syncQueryParams();
         this.fetchProducts();
         if (isPlatformBrowser(this.platformId)) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -412,6 +423,36 @@ export class AllProductsComponent implements OnInit, OnDestroy {
         this.selectedAvailability.set('all');
         this.selectedPriceRange.set('all');
         this.resetDraftFilters();
+        this.syncQueryParams();
         this.fetchProducts();
+    }
+
+    private getFilterKey(): string {
+        return JSON.stringify([
+            this.filterType(),
+            this.searchQuery(),
+            this.selectedCategoryId(),
+            this.selectedPriceRange(),
+            this.selectedAvailability(),
+            this.sortOrder(),
+            this.first()
+        ]);
+    }
+
+    private syncQueryParams(): void {
+        const queryParams: Record<string, string | null> = {
+            filter: this.filterType() || null,
+            q: this.searchQuery().trim() || null,
+            category: this.selectedCategoryId() || null,
+            price: this.selectedPriceRange() !== 'all' ? this.selectedPriceRange() : null,
+            availability: this.selectedAvailability() !== 'all' ? this.selectedAvailability() : null,
+            sort: this.sortOrder() !== 'newest' ? this.sortOrder() : null,
+            first: this.first() > 0 ? String(this.first()) : null
+        };
+        this.router.navigate([], {
+            relativeTo: this.route,
+            queryParams,
+            replaceUrl: true
+        });
     }
 }

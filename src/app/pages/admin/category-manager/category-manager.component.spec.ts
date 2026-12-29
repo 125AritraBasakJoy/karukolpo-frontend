@@ -165,6 +165,44 @@ describe('CategoryManagerComponent', () => {
     component.categoryForm.get('slug')!.setValue('');
     tick(450);
     expect(component.slugTouched).toBeFalse();
+
+    // Editing an existing category: name change does not touch slug; clearing slug passes excludeId
+    slugServiceSpy.getSuggestion.calls.reset();
+    component.editCategory({ id: 'c1', name: 'Clay', slug: 'clay' });
+    expect(component.slugTouched).toBeTrue();
+    component.categoryForm.get('name')!.setValue('Clay Updated');
+    tick(450);
+    expect(component.categoryForm.get('slug')!.value).toBe('clay');
+    expect(slugServiceSpy.getSuggestion).not.toHaveBeenCalled();
+
+    component.categoryForm.get('slug')!.setValue('');
+    tick(450);
+    expect(slugServiceSpy.getSuggestion).toHaveBeenCalledWith('category', { name: 'Clay Updated', excludeId: 'c1' });
+
+    // Clearing slug when suggestion is empty or offline
+    slugServiceSpy.getSuggestion.and.returnValue(of({ suggestion: '', available: true } as any));
+    component.categoryForm.get('slug')!.setValue('temp');
+    tick(450);
+    component.categoryForm.get('slug')!.setValue('');
+    tick(450);
+    expect(component.categoryForm.get('slug')!.value).toBe('');
+
+    slugServiceSpy.getSuggestion.and.returnValue(throwError(() => new Error('offline')));
+    component.categoryForm.get('slug')!.setValue('temp-2');
+    tick(450);
+    component.categoryForm.get('slug')!.setValue('');
+    tick(450);
+    expect(component.slugServerUnavailable()).toBeTrue();
+
+    // Typing a new name while slugTouched is false passes excludeId
+    slugServiceSpy.getSuggestion.and.returnValue(of({ suggestion: '', available: true } as any));
+    component.categoryForm.get('name')!.setValue('Clay Renamed');
+    tick(450);
+    expect(slugServiceSpy.getSuggestion).toHaveBeenCalledWith('category', { name: 'Clay Renamed', excludeId: 'c1' });
+
+    component.categoryForm.get('slug')!.setValue('clay-new');
+    tick(450);
+    expect(slugServiceSpy.getSuggestion).toHaveBeenCalledWith('category', { slug: 'clay-new', excludeId: 'c1' });
   }));
 
   it('should openNew, editCategory, hideDialog, and saveCategory (create, update, errors)', () => {

@@ -191,9 +191,10 @@ describe('PRODUCTS_API & ProductService', () => {
     service.getProductById('10').subscribe();
     expect(apiSpy.get).toHaveBeenCalledTimes(1);
 
-    spyOn(console, 'error');
-    apiSpy.get.and.returnValue(throwError(() => new Error('404')));
-    service.getProductById('missing', true).subscribe(p => expect(p).toBeUndefined());
+    apiSpy.get.and.returnValue(throwError(() => ({ status: 404 })));
+    let caught: any;
+    service.getProductById('missing', true).subscribe({ error: err => (caught = err) });
+    expect(caught.status).toBe(404);
 
     apiSpy.get.and.returnValue(of([{ id: 1, price: 10 }]));
     service.getRelatedProducts('r1').subscribe(list => expect(list.length).toBe(1));

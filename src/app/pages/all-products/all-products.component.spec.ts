@@ -194,9 +194,30 @@ describe('AllProductsComponent', () => {
     expect(component.isMobileFilterOpen()).toBeFalse();
   }));
 
-  it('should paginate, navigate to product details, and quick add to cart', () => {
+  it('should paginate, sync query params, navigate to product details, and quick add to cart', () => {
     component.onPageChange({ first: 12, rows: 12 });
     expect(window.scrollTo).toHaveBeenCalled();
+    expect(routerSpy.navigate).toHaveBeenCalledWith(
+      [],
+      jasmine.objectContaining({
+        queryParams: jasmine.objectContaining({ first: '12' }),
+        replaceUrl: true
+      })
+    );
+
+    // Hydrating identical state from queryParams does not re-fetch
+    const callsBefore = productServiceSpy.getProductsWithCount.calls.count();
+    queryParams$.next({ first: '12' });
+    expect(productServiceSpy.getProductsWithCount.calls.count()).toBe(callsBefore);
+
+    // Hydrating new filter params restores state (and clamps invalid first)
+    queryParams$.next({ q: 'pot', category: 'c1', price: '300-600', availability: 'in_stock', sort: 'price_asc', first: '-5' });
+    expect(component.searchQuery()).toBe('pot');
+    expect(component.selectedCategoryId()).toBe('c1');
+    expect(component.selectedPriceRange()).toBe('300-600');
+    expect(component.selectedAvailability()).toBe('in_stock');
+    expect(component.sortOrder()).toBe('price_asc');
+    expect(component.first()).toBe(0);
 
     component.selectedCategoryId.set(null);
     component.showProductDetails(sampleProducts[0]);

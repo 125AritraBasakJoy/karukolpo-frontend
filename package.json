@@ -32,7 +32,7 @@
     "@primeuix/themes": "^2.0.3",
     "@types/jsbarcode": "^3.11.4",
     "ag-grid-angular": "^35.0.1",
-    "ag-grid-community": "^35.0.1",
+    "ag-grid-community": "^37.0.0",
     "chart.js": "^4.5.1",
     "html2canvas": "^1.4.1",
     "jsbarcode": "^3.12.1",

@@ -16,7 +16,6 @@ export const PRODUCTS_API = {
 
     // Product Categories
     LIST_CATEGORIES: (productId: string) => `${BASE}/${productId}/categories`,
-    ADD_CATEGORY: (productId: string, categoryId: string) => `${BASE}/${productId}/categories/${categoryId}`,
     REMOVE_CATEGORY: (productId: string, categoryId: string) => `${BASE}/${productId}/categories/${categoryId}`,
     ADD_MULTIPLE_CATEGORIES: (productId: string) => `${BASE}/${productId}/categories`,
     UPDATE_CATEGORIES: (productId: string) => `${BASE}/${productId}/categories`,
@@ -26,7 +25,6 @@ export const PRODUCTS_API = {
     UPDATE_INVENTORY: (productId: string) => `${BASE}/${productId}/inventory`,
 
     // Product Images
-    ADD_IMAGE: (productId: string) => `${BASE}/${productId}/images`,
     BULK_UPLOAD_IMAGES: (productId: string) => `${BASE}/${productId}/images/bulk`,
     BATCH_UPDATE_IMAGES: (productId: string) => `${BASE}/${productId}/images/batch`,
     GET_IMAGE_UPLOAD_JOB: (productId: string, jobId: string) => `${BASE}/${productId}/images/jobs/${jobId}`,
@@ -38,7 +36,5 @@ export const PRODUCTS_API = {
 
     // Special Sections
     HOT_DEALS: `${BASE}/hot-deals`,
-    HOT_DEALS_DELETE: (productId: string) => `${BASE}/hot-deals/${productId}`,
     BEST_SELLERS: `${BASE}/best-sellers`,
-    BEST_SELLERS_DELETE: (productId: string) => `${BASE}/best-sellers/${productId}`,
 } as const;

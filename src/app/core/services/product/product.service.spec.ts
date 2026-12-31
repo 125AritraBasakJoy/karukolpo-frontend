@@ -48,13 +48,11 @@ describe('PRODUCTS_API & ProductService', () => {
     expect(PRODUCTS_API.UPDATE('1')).toBe('products/1');
     expect(PRODUCTS_API.DELETE('1')).toBe('products/1');
     expect(PRODUCTS_API.LIST_CATEGORIES('1')).toBe('products/1/categories');
-    expect(PRODUCTS_API.ADD_CATEGORY('1', '2')).toBe('products/1/categories/2');
     expect(PRODUCTS_API.REMOVE_CATEGORY('1', '2')).toBe('products/1/categories/2');
     expect(PRODUCTS_API.ADD_MULTIPLE_CATEGORIES('1')).toBe('products/1/categories');
     expect(PRODUCTS_API.UPDATE_CATEGORIES('1')).toBe('products/1/categories');
     expect(PRODUCTS_API.GET_INVENTORY('1')).toBe('products/1/inventory');
     expect(PRODUCTS_API.UPDATE_INVENTORY('1')).toBe('products/1/inventory');
-    expect(PRODUCTS_API.ADD_IMAGE('1')).toBe('products/1/images');
     expect(PRODUCTS_API.BULK_UPLOAD_IMAGES('1')).toBe('products/1/images/bulk');
     expect(PRODUCTS_API.BATCH_UPDATE_IMAGES('1')).toBe('products/1/images/batch');
     expect(PRODUCTS_API.GET_IMAGE_UPLOAD_JOB('1', 'j1')).toBe('products/1/images/jobs/j1');
@@ -62,9 +60,7 @@ describe('PRODUCTS_API & ProductService', () => {
     expect(PRODUCTS_API.SET_PRIMARY_IMAGE('1', 'i1')).toBe('products/1/images/i1/set-primary');
     expect(PRODUCTS_API.DISCOUNT_PREVIEW).toBe('products/discount/preview');
     expect(PRODUCTS_API.HOT_DEALS).toBe('products/hot-deals');
-    expect(PRODUCTS_API.HOT_DEALS_DELETE('1')).toBe('products/hot-deals/1');
     expect(PRODUCTS_API.BEST_SELLERS).toBe('products/best-sellers');
-    expect(PRODUCTS_API.BEST_SELLERS_DELETE('1')).toBe('products/best-sellers/1');
   });
 
   describe('ProductService image mapping', () => {
@@ -272,7 +268,6 @@ describe('PRODUCTS_API & ProductService', () => {
     service.getInventory('1').subscribe();
     service.updateInventory('1', 4).subscribe();
 
-    service.addCategoryToProduct('1', '2').subscribe();
     service.removeCategoryFromProduct('1', '2').subscribe();
     service.addMultipleCategoriesToProduct('1', ['2', '3']).subscribe();
     service.updateProductCategories('1', ['2']).subscribe();
@@ -294,10 +289,6 @@ describe('PRODUCTS_API & ProductService', () => {
     apiSpy.post.and.returnValue(of({ job_id: 'j1' }));
     apiSpy.patch.and.returnValue(of({ job_id: 'j2' }));
     apiSpy.delete.and.returnValue(of(undefined));
-
-    service.addImage('1', imgFile).subscribe();
-    tick();
-    expect(apiSpy.post).toHaveBeenCalledWith('products/1/images', jasmine.any(FormData));
 
     service.bulkUploadImages('1', imgFile, [imgFile]).subscribe();
     tick();
@@ -363,10 +354,8 @@ describe('PRODUCTS_API & ProductService', () => {
     apiSpy.post.and.returnValue(of([{ id: 1, price: 10 }]));
     apiSpy.put.and.returnValue(of([{ id: 1, price: 10 }]));
     apiSpy.delete.and.returnValue(of(undefined));
-    service.setHotDeals(['1']).subscribe();
     service.replaceHotDeals(['1']).subscribe();
     service.clearHotDeals().subscribe();
-    service.removeFromHotDeals('1').subscribe();
 
     const subjBest = new Subject<any[]>();
     apiSpy.get.and.returnValue(subjBest.asObservable());
@@ -380,10 +369,8 @@ describe('PRODUCTS_API & ProductService', () => {
     apiSpy.get.and.returnValue(of([{ id: 2, price: 20 }]));
     service.getBestSellers(true, 'card').subscribe();
 
-    service.setBestSellers(['1']).subscribe();
     service.replaceBestSellers(['1']).subscribe();
     service.clearBestSellers().subscribe();
-    service.removeFromBestSellers('1').subscribe();
 
     service.clearCache();
     apiSpy.get.and.returnValue(of([{ id: 1, stock: 2, price: 10 }, { id: 2, stock: 10, price: 10 }, { id: 3, price: 10 }]));

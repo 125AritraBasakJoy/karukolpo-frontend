@@ -1,8 +1,9 @@
-import { Component, OnInit, signal, computed, ChangeDetectionStrategy, Inject, PLATFORM_ID } from '@angular/core';
+import { Component, OnInit, signal, computed, ChangeDetectionStrategy, DestroyRef, Inject, PLATFORM_ID, inject } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { Title, Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
+import { Subject, takeUntil } from 'rxjs';
 import { CategoryService } from '../../core/services/category/category.service';
 import { ProductService } from '../../core/services/product/product.service';
 import { CartService } from '../../core/services/cart/cart.service';
@@ -16,6 +17,9 @@ import { DrawerModule } from 'primeng/drawer';
 import { PaginatorModule } from 'primeng/paginator';
 import { ProductCardComponent } from '../../components/product-card/product-card.component';
 import { NotFoundComponent } from '../not-found/not-found.component';
+
+/** The list of categories starts with examples whose ids are not real. */
+const REAL_ID = /^[0-9a-f]{8}-/i;
 
 @Component({
     selector: 'app-category-products',
@@ -44,6 +48,9 @@ export class CategoryProductsComponent implements OnInit {
     notFound = signal<boolean>(false);
     loadError = signal<boolean>(false);
     private lastCategoryId = '';
+    /** Fires when another category is opened or the page is left: an answer that is late must not be shown. */
+    private readonly left$ = new Subject<void>();
+    private readonly destroyRef = inject(DestroyRef);
 
     // Search & Filter signals
     searchQuery = signal<string>('');
@@ -162,6 +169,8 @@ export class CategoryProductsComponent implements OnInit {
     ) { }
 
     ngOnInit() {
+        this.destroyRef.onDestroy(() => this.left$.next());
+
         this.route.queryParams.subscribe(params => {
             const parsedFirst = Number.parseInt(params['first'] || '0', 10);
             this.first.set(Number.isFinite(parsedFirst) && parsedFirst > 0 ? parsedFirst : 0);
@@ -190,8 +199,17 @@ export class CategoryProductsComponent implements OnInit {
         this.notFound.set(false);
         this.loadError.set(false);
         this.lastCategoryId = id;
+        this.left$.next();
 
-        this.categoryService.getCategoryById(id).subscribe({
+        // The products need the id of the category, which the list of categories knows already. Its answer
+        // below still decides whether the category exists and what its address is.
+        const known = this.categoryService.categories().find(c => REAL_ID.test(c.id) && (c.slug === id || c.id === id));
+        if (known) {
+            this.category.set(known);
+            this.fetchProductsSeparately(known.id);
+        }
+
+        this.categoryService.getCategoryById(id).pipe(takeUntil(this.left$)).subscribe({
             next: (cat) => {
                 if (cat) {
                     this.category.set(cat);
@@ -207,6 +225,8 @@ export class CategoryProductsComponent implements OnInit {
                     if (cat.products && cat.products.length > 0) {
                         this.rawProducts.set(cat.products);
                         this.loading.set(false);
+                    } else if (cat.id && cat.id === known?.id) {
+                        return; // asked for already
                     } else if (cat.id) {
                         this.fetchProductsSeparately(cat.id);
                     } else {
@@ -219,10 +239,11 @@ export class CategoryProductsComponent implements OnInit {
                 }
             },
             error: (err) => {
-                this.loading.set(false);
                 if (err?.status === 404) {
+                    this.loading.set(false);
                     this.notFound.set(true);
-                } else {
+                } else if (!known) {
+                    this.loading.set(false);
                     this.loadError.set(true);
                 }
             }
@@ -236,7 +257,7 @@ export class CategoryProductsComponent implements OnInit {
     }
 
     private fetchProductsSeparately(id: string) {
-        this.categoryService.getProductsByCategory(id).subscribe({
+        this.categoryService.getProductsByCategory(id).pipe(takeUntil(this.left$)).subscribe({
             next: (products) => {
                 this.rawProducts.set(products || []);
                 this.loading.set(false);

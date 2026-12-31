@@ -4,10 +4,12 @@ import { CommonModule, CurrencyPipe } from '@angular/common';
 import { SafeHtmlPipe } from '../../pipes/safe-html.pipe';
 import { Title, Meta } from '@angular/platform-browser';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { switchMap, of } from 'rxjs';
+import { Subject, switchMap, of, takeUntil } from 'rxjs';
 import { ProductService } from '../../core/services/product/product.service';
 import { CartService } from '../../core/services/cart/cart.service';
 import { CategoryService } from '../../core/services/category/category.service';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { JourneyService } from '../../core/services/tracking/journey.service';
 import { Product } from '../../models/product.model';
 import { ButtonModule } from 'primeng/button';
 import { CarouselModule } from 'primeng/carousel';
@@ -63,6 +65,8 @@ export class ProductDetailsComponent implements OnInit {
   notFound = signal<boolean>(false);
   loadError = signal<boolean>(false);
   private lastProductId = '';
+  /** Fires when another product is opened or the page is left: an answer that is late must not be shown. */
+  private readonly left$ = new Subject<void>();
   loadingRelated = signal<boolean>(false);
   activeImageIndex = signal<number>(0);
   displayGalleria = signal<boolean>(false);
@@ -238,11 +242,15 @@ export class ProductDetailsComponent implements OnInit {
     public cartService: CartService,
     public categoryService: CategoryService,
     private messageService: MessageService,
+    private authService: AuthService,
+    private journeyService: JourneyService,
     private titleService: Title,
     private metaService: Meta
   ) { }
 
   ngOnInit() {
+    this.destroyRef.onDestroy(() => this.left$.next());
+
     this.route.queryParams.pipe(
       takeUntilDestroyed(this.destroyRef)
     ).subscribe(qParams => {
@@ -254,6 +262,7 @@ export class ProductDetailsComponent implements OnInit {
       takeUntilDestroyed(this.destroyRef),
       switchMap(params => {
         const id = params.get('id');
+        this.left$.next();
         if (id) {
           this.product.set(null);
           this.combos.set([]);
@@ -272,7 +281,7 @@ export class ProductDetailsComponent implements OnInit {
 
   loadCombos(id: string | number) {
     this.loadingCombos.set(true);
-    this.comboService.getProductCombos(String(id)).subscribe({
+    this.comboService.getProductCombos(String(id)).pipe(takeUntil(this.left$)).subscribe({
       next: (list) => {
         this.combos.set(list || []);
         this.loadingCombos.set(false);
@@ -283,7 +292,7 @@ export class ProductDetailsComponent implements OnInit {
 
   loadFbt(id: string | number) {
     this.loadingFbt.set(true);
-    this.productService.getFrequentlyBoughtTogether(String(id), 3).subscribe({
+    this.productService.getFrequentlyBoughtTogether(String(id), 3).pipe(takeUntil(this.left$)).subscribe({
       next: (list) => {
         this.fbtProducts.set(list || []);
         const allIds = new Set((list || []).map(p => p.id));
@@ -386,11 +395,14 @@ export class ProductDetailsComponent implements OnInit {
     const pid = id.toString();
     this.lastProductId = pid;
 
-    this.productService.getProductById(pid).subscribe({
+    this.productService.getProductById(pid).pipe(takeUntil(this.left$)).subscribe({
       next: (product) => {
         if (product) {
           this.product.set(product);
           this.updateSeo(product);
+          if (!this.authService.isAuthenticated()) {   // an admin is not a customer
+            this.journeyService.viewProduct(product.id, `/products/${product.slug || pid}`);
+          }
           if (product.slug && pid !== product.slug) {
             this.router.navigate(['/products', product.slug], {
               replaceUrl: true,
@@ -400,7 +412,7 @@ export class ProductDetailsComponent implements OnInit {
 
           // Fetch product categories if categoryId is missing or uncategorized
           if (!product.categories?.length || !product.categoryId || product.categoryId === 'uncategorized') {
-            this.productService.listProductCategories(product.id).subscribe({
+            this.productService.listProductCategories(product.id).pipe(takeUntil(this.left$)).subscribe({
               next: (cats) => {
                 if (cats && cats.length > 0) {
                   const firstCat = cats[0];
@@ -447,7 +459,7 @@ export class ProductDetailsComponent implements OnInit {
 
   loadRelatedProducts(id: string | number) {
     this.loadingRelated.set(true);
-    this.productService.getRelatedProducts(id.toString(), 8).subscribe({
+    this.productService.getRelatedProducts(id.toString(), 8).pipe(takeUntil(this.left$)).subscribe({
       next: (products) => {
         this.relatedProducts.set(products);
         this.loadingRelated.set(false);

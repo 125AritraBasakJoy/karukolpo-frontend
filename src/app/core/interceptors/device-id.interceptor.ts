@@ -3,11 +3,9 @@ import { environment } from '../../../environments/environment';
 import { getDeviceId } from '../../utils/device-id';
 
 // X-Device-Id is not CORS-safelisted: on a cross-origin GET it makes the browser send an
-// OPTIONS preflight first, once per URL. Send it only where the backend reads it.
-const DEVICE_READING_GETS = [
-    /^\/products\/(?!hot-deals$|best-sellers$)[^/]+$/,  // product detail: records the view
-    /^\/track\/offers$/,                                 // targeted offer: required
-];
+// OPTIONS preflight first, once per URL, and Cloudflare does not cache the answer. Send it only
+// where the backend needs it. Views of a product are reported by JourneyService instead.
+const TARGETED_OFFER = '/track/offers';
 
 export const deviceIdInterceptor: HttpInterceptorFn = (req, next) => {
     if (!req.url.startsWith(environment.baseUrl) && !req.url.startsWith('/api')) {
@@ -25,7 +23,7 @@ function needsDeviceId(req: HttpRequest<unknown>): boolean {
     // Admin sessions are bound to the device.
     if (req.headers.has('Authorization')) return true;
     const path = apiPath(req.url);
-    return path.startsWith('/admin') || DEVICE_READING_GETS.some(re => re.test(path));
+    return path.startsWith('/admin') || path === TARGETED_OFFER;
 }
 
 function apiPath(url: string): string {

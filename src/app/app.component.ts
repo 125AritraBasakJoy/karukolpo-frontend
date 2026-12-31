@@ -167,15 +167,8 @@ export class AppComponent implements OnInit {
 
   private initGoogleAnalytics() {
     if (isPlatformBrowser(this.platformId) && !window.location.pathname.startsWith('/admin')) {
-      const gtmId = (environment as any).gtmId || 'GTM-KRCVFWG2';
-      const gaId = (environment as any).gaMeasurementId || 'G-2LZ6GZQF66';
+      const gaId = environment.gaMeasurementId || 'G-2LZ6GZQF66';
       (window as any).dataLayer = (window as any).dataLayer || [];
-      (window as any).dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-
-      const script1 = document.createElement('script');
-      script1.async = true;
-      script1.src = `https://www.googletagmanager.com/gtm.js?id=${gtmId}`;
-      document.head.appendChild(script1);
 
       if (typeof (window as any).gtag !== 'function') {
         (window as any).gtag = function (...args: unknown[]) {
@@ -184,6 +177,11 @@ export class AppComponent implements OnInit {
       }
       (window as any).gtag('js', new Date());
       (window as any).gtag('config', gaId);
+
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+      document.head.appendChild(script);
     }
   }
 

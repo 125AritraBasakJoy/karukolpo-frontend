@@ -110,6 +110,17 @@ describe('AppComponent', () => {
       // Trigger GA fire via pointerdown, and second trigger via keydown to test guard
       window.dispatchEvent(new Event('pointerdown'));
       expect(appendSpy).toHaveBeenCalled();
+      const script = appendSpy.calls.mostRecent().args[0] as HTMLScriptElement;
+      expect(script.src).toBe(`https://www.googletagmanager.com/gtag/js?id=${environment.gaMeasurementId}`);
+      expect(script.async).toBeTrue();
+      expect((window as any).dataLayer).toEqual([
+        ['test_event'],
+        ['js', jasmine.any(Date)],
+        ['config', environment.gaMeasurementId]
+      ]);
+      const appendCount = appendSpy.calls.count();
+      window.dispatchEvent(new Event('keydown'));
+      expect(appendSpy.calls.count()).toBe(appendCount);
 
       // Call initGoogleAnalyticsOnIdle again when already initialized
       (comp as any).initGoogleAnalyticsOnIdle();
@@ -227,12 +238,10 @@ describe('AppComponent', () => {
     (comp as any).initGoogleAnalytics();
   });
 
-  it('falls back to default GTM and GA measurement IDs when environment values are empty', () => {
-    const origGtmId = (environment as any).gtmId;
+  it('falls back to the default GA measurement ID when the environment value is empty', () => {
     const origGaId = (environment as any).gaMeasurementId;
     const origGtag = (window as any).gtag;
     const origDataLayer = (window as any).dataLayer;
-    (environment as any).gtmId = '';
     (environment as any).gaMeasurementId = '';
     const appendSpy = spyOn(document.head, 'appendChild').and.callFake((node: any) => {
       if (node?.tagName === 'SCRIPT') return node;
@@ -244,9 +253,8 @@ describe('AppComponent', () => {
       (fixture.componentInstance as any).initGoogleAnalytics();
       expect(appendSpy).toHaveBeenCalled();
       const script = appendSpy.calls.mostRecent().args[0] as HTMLScriptElement;
-      expect(script.src).toContain('gtm.js?id=GTM-KRCVFWG2');
+      expect(script.src).toBe('https://www.googletagmanager.com/gtag/js?id=G-2LZ6GZQF66');
     } finally {
-      (environment as any).gtmId = origGtmId;
       (environment as any).gaMeasurementId = origGaId;
       (window as any).gtag = origGtag;
       (window as any).dataLayer = origDataLayer;

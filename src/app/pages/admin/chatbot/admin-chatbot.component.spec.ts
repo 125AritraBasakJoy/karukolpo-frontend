@@ -544,6 +544,7 @@ describe('AdminChatbotComponent', () => {
 
     // Cover speakText catch block (lines 378-379)
     component.isVoiceMuted.set(false);
+    (component as any).availableVoices = [];   // Chrome may have loaded its own by now
     (component as any).speechSynth = {
       paused: false,
       getVoices: () => [],

@@ -59,7 +59,7 @@ describe('ResetPasswordComponent', () => {
     component.confirmPassword = 'Strong1@Password';
     component.resetPassword();
     expect(authServiceSpy.resetPassword).toHaveBeenCalledWith('reset-token-123', 'Strong1@Password');
-    expect(component.resetSuccess).toBeTrue();
+    expect(component.resetSuccess()).toBeTrue();
 
     authServiceSpy.resetPassword.and.returnValue(throwError(() => ({ error: { detail: 'Expired token' } })));
     component.resetPassword();

@@ -48,8 +48,7 @@ describe('deviceIdInterceptor', () => {
     expect(forwarded.headers.get('X-Device-Id')).toBe('test-device-id');
   });
 
-  it('adds X-Device-Id for GET /products/:id and /track/offers', () => {
-    expect(run(new HttpRequest('GET', `${environment.baseUrl}/products/my-product?ref=1`)).headers.get('X-Device-Id')).toBe('test-device-id');
+  it('adds X-Device-Id for GET /track/offers', () => {
     const prevBase = environment.baseUrl;
     (environment as any).baseUrl = 'https://api.example.com';
     try {
@@ -59,9 +58,9 @@ describe('deviceIdInterceptor', () => {
     }
   });
 
-  it('does NOT add X-Device-Id for GET /products/hot-deals, /products/best-sellers, /products, HEAD, or root', () => {
+  it('does NOT add X-Device-Id for GET /products/:id, /products/hot-deals, /products, HEAD, or root', () => {
+    expect(run(new HttpRequest('GET', `${environment.baseUrl}/products/my-product?ref=1`)).headers.has('X-Device-Id')).toBeFalse();
     expect(run(new HttpRequest('GET', `${environment.baseUrl}/products/hot-deals`)).headers.has('X-Device-Id')).toBeFalse();
-    expect(run(new HttpRequest('GET', `${environment.baseUrl}/products/best-sellers`)).headers.has('X-Device-Id')).toBeFalse();
     expect(run(new HttpRequest('GET', `${environment.baseUrl}/products`)).headers.has('X-Device-Id')).toBeFalse();
     expect(run(new HttpRequest('HEAD', `${environment.baseUrl}/products`)).headers.has('X-Device-Id')).toBeFalse();
     expect(run(new HttpRequest('GET', `${environment.baseUrl}`)).headers.has('X-Device-Id')).toBeFalse();

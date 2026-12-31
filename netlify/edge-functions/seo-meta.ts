@@ -1,6 +1,12 @@
 const API_BASE = 'https://api.karukolpocrafts.com';
 const SITE_ORIGIN = 'https://karukolpocrafts.com';
 const DEFAULT_IMAGE = `${SITE_ORIGIN}/assets/hero-banner.webp`;
+/**
+ * Only link previews and search engines read the tags of the first HTML. In a browser Angular sets them,
+ * so people must not wait for the API here: that took a second on every product link.
+ */
+const CRAWLER =
+  /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|meta-|whatsapp|telegram|viber|skype|slack|discord|linkedin|pinterest|embedly|preview|lighthouse|googleother|google-/i;
 const RESERVED_PRODUCT_SEGMENTS = new Set(['hot-deals', 'best-sellers', 'discount']);
 
 interface SeoMeta {
@@ -165,6 +171,9 @@ export default async function handler(
   context: { next: () => Promise<Response> }
 ): Promise<Response> {
   const response = await context.next();
+  if (!CRAWLER.test(request.headers.get('user-agent') ?? '')) {
+    return response;
+  }
   const contentType = response.headers.get('content-type') || '';
   if (!contentType.includes('text/html')) {
     return response;

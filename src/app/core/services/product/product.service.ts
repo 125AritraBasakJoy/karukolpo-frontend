@@ -288,14 +288,6 @@ export class ProductService {
   }
 
   /**
-   * Add category to product
-   * POST /products/{productId}/categories/{categoryId}
-   */
-  addCategoryToProduct(productId: string, categoryId: string): Observable<any> {
-    return this.apiService.post(API_ENDPOINTS.PRODUCTS.ADD_CATEGORY(productId, categoryId), {});
-  }
-
-  /**
    * Remove category from product
    * DELETE /products/{productId}/categories/{categoryId}
    */
@@ -390,21 +382,6 @@ export class ProductService {
   private prepareImageForUpload(file: File): Promise<File> {
     validateImageFile(file);
     return downscaleImage(file);
-  }
-
-  /**
-   * Add image to product. Uploads only — the 202 means processing continues
-   * in a background job; subscribe to pollImageJob(job_id) if you need to
-   * observe completion. POST /products/{productId}/images
-   */
-  addImage(productId: string, file: File): Observable<{ job_id: string }> {
-    return from(this.prepareImageForUpload(file)).pipe(
-      switchMap(prepared => {
-        const formData = new FormData();
-        formData.append('file', prepared);
-        return this.apiService.post<{ job_id: string }>(API_ENDPOINTS.PRODUCTS.ADD_IMAGE(productId), formData);
-      })
-    );
   }
 
   /**
@@ -575,17 +552,6 @@ export class ProductService {
   }
 
   /**
-   * Set products as hot deals
-   * POST /products/hot-deals
-   */
-  setHotDeals(productIds: string[]): Observable<Product[]> {
-    return this.apiService.post<any[]>(API_ENDPOINTS.PRODUCTS.HOT_DEALS, productIds).pipe(
-      tap(() => this.clearCache()),
-      map(products => products.map(p => this.mapBackendToFrontend(p)))
-    );
-  }
-
-  /**
    * Replace all hot deal products
    * PUT /products/hot-deals
    */
@@ -602,16 +568,6 @@ export class ProductService {
    */
   clearHotDeals(): Observable<void> {
     return this.apiService.delete<void>(API_ENDPOINTS.PRODUCTS.HOT_DEALS).pipe(
-      tap(() => this.clearCache())
-    );
-  }
-
-  /**
-   * Remove specific product from hot deals
-   * DELETE /products/hot-deals/{productId}
-   */
-  removeFromHotDeals(productId: string): Observable<void> {
-    return this.apiService.delete<void>(API_ENDPOINTS.PRODUCTS.HOT_DEALS_DELETE(productId)).pipe(
       tap(() => this.clearCache())
     );
   }
@@ -645,17 +601,6 @@ export class ProductService {
   }
 
   /**
-   * Set products as best sellers
-   * POST /products/best-sellers
-   */
-  setBestSellers(productIds: string[]): Observable<Product[]> {
-    return this.apiService.post<any[]>(API_ENDPOINTS.PRODUCTS.BEST_SELLERS, productIds).pipe(
-      tap(() => this.clearCache()),
-      map(products => products.map(p => this.mapBackendToFrontend(p)))
-    );
-  }
-
-  /**
    * Replace all best seller products
    * PUT /products/best-sellers
    */
@@ -672,16 +617,6 @@ export class ProductService {
    */
   clearBestSellers(): Observable<void> {
     return this.apiService.delete<void>(API_ENDPOINTS.PRODUCTS.BEST_SELLERS).pipe(
-      tap(() => this.clearCache())
-    );
-  }
-
-  /**
-   * Remove specific product from best sellers
-   * DELETE /products/best-sellers/{productId}
-   */
-  removeFromBestSellers(productId: string): Observable<void> {
-    return this.apiService.delete<void>(API_ENDPOINTS.PRODUCTS.BEST_SELLERS_DELETE(productId)).pipe(
       tap(() => this.clearCache())
     );
   }

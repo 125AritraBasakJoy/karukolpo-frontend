@@ -55,6 +55,19 @@ describe('JourneyService', () => {
     }
   });
 
+  it('reports the view of a product once, also when the page is opened again', () => {
+    const fetchSpy = spyOn(window, 'fetch').and.resolveTo(new Response());
+    const svc = setup('browser');
+    svc.viewProduct('p1', '/products/lamp');
+    svc.viewProduct('p1', '/products/lamp');
+    svc.viewProduct('p2', '/products/vase');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(JSON.parse(fetchSpy.calls.mostRecent().args[1]!.body as string).events).toEqual([
+      { event: 'view_product', product_id: 'p1', path: '/products/lamp' },
+      { event: 'view_product', product_id: 'p2', path: '/products/vase' }
+    ]);
+  });
+
   it('queues events, computes dwell_ms on page_view, flushes on timer, batch size, pagehide, and visibilitychange', fakeAsync(() => {
     const fetchSpy = spyOn(window, 'fetch').and.callFake(() => Promise.reject(new Error('net')));
     const svc = setup('browser');

@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { CategoryProductsComponent } from './category-products.component';
 import { CategoryService } from '../../core/services/category/category.service';
 import { ProductService } from '../../core/services/product/product.service';
@@ -143,6 +143,55 @@ describe('CategoryProductsComponent', () => {
     categoryServiceSpy.getProductsByCategory.and.returnValue(throwError(() => new Error('fail')));
     component.loadCategoryAndProducts('net-err');
     expect(component.loading()).toBeFalse();
+  });
+
+  describe('with the list of categories already there', () => {
+    const real = { id: '069b6fb3-1af8-771a-8000-000000000001', name: 'Mirror', slug: 'mirror' } as any;
+
+    beforeEach(() => {
+      (component.categories as any).set([{ id: '5', name: 'Example', slug: 'example' }, real]);
+      categoryServiceSpy.getProductsByCategory.calls.reset();
+    });
+
+    it('asks for the products without waiting for the category, and only once', () => {
+      const slow = new Subject<any>();
+      categoryServiceSpy.getCategoryById.and.returnValue(slow);
+      params$.next({ id: 'mirror' });
+      expect(component.category()?.name).toBe('Mirror');
+      expect(component.rawProducts().length).toBe(5);
+      expect(component.loading()).toBeFalse();
+      slow.next({ ...real, products: [] });
+      expect(categoryServiceSpy.getProductsByCategory).toHaveBeenCalledOnceWith(real.id);
+      expect(titleSpy.setTitle).toHaveBeenCalledWith('Mirror | Karukolpo Handicrafts');
+    });
+
+    it('does not use the ids of the built-in examples', () => {
+      categoryServiceSpy.getCategoryById.and.returnValue(new Subject<any>());
+      params$.next({ id: 'example' });
+      expect(categoryServiceSpy.getProductsByCategory).not.toHaveBeenCalled();
+      expect(component.loading()).toBeTrue();
+    });
+
+    it('says "not found" for a deleted category, and keeps the products on another error', () => {
+      categoryServiceSpy.getCategoryById.and.returnValue(throwError(() => ({ status: 500 })));
+      component.loadCategoryAndProducts('mirror');
+      expect(component.loadError()).toBeFalse();
+      expect(component.rawProducts().length).toBe(5);
+      categoryServiceSpy.getCategoryById.and.returnValue(throwError(() => ({ status: 404 })));
+      component.loadCategoryAndProducts('mirror');
+      expect(component.notFound()).toBeTrue();
+    });
+  });
+
+  it('never shows an answer that arrives after the visitor has moved on', () => {
+    const slow = new Subject<any>();
+    categoryServiceSpy.getCategoryById.and.returnValue(slow);
+    params$.next({ id: 'other' });
+    categoryServiceSpy.getCategoryById.and.returnValue(of(sampleCategories[0]));
+    params$.next({ id: 'protima' });
+    slow.next({ id: 'cat-9', name: 'Other', slug: 'other', products: [] });
+    expect(component.category()?.slug).toBe('protima');
+    expect(component.rawProducts().length).toBe(5);
   });
 
   it('should ignore empty route id param', () => {

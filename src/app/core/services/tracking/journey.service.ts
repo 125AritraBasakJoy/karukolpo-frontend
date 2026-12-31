@@ -23,6 +23,7 @@ export class JourneyService {
   private queue: JourneyEvent[] = [];
   private timer: any = null;
   private pageEnteredAt = Date.now();
+  private readonly viewed = new Set<string>();
 
   constructor(@Inject(PLATFORM_ID) private platformId: Object) {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -36,11 +37,17 @@ export class JourneyService {
     });
   }
 
+  /** A product counts once until the site is loaded again, however often its page is opened. */
+  viewProduct(id: string, path: string): void {
+    if (this.viewed.has(id)) return;
+    this.viewed.add(id);
+    this.track('view_product', { product_id: id, path });
+  }
+
   track(event: JourneyEventName, detail: Partial<JourneyEvent> = {}): void {
     if (!isPlatformBrowser(this.platformId)) return;
-    // Admin browsing is not part of the customer funnel. The backend also excludes
-    // authenticated admins from view_product, but it cannot tell for these events —
-    // they carry no token — so the filter has to be here.
+    // Admin browsing is not part of the customer funnel. These events carry no token, so
+    // the backend cannot tell and the filter has to be here.
     if (window.location.pathname.startsWith('/admin')) return;
 
     if (event === 'page_view') {

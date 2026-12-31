@@ -4,12 +4,14 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, provideRouter, Router, convertToParamMap } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { ProductDetailsComponent } from './product-details.component';
 import { ProductService } from '../../core/services/product/product.service';
 import { ComboService } from '../../core/services/combo/combo.service';
 import { CartService } from '../../core/services/cart/cart.service';
 import { CategoryService } from '../../core/services/category/category.service';
+import { AuthService } from '../../core/services/auth/auth.service';
+import { JourneyService } from '../../core/services/tracking/journey.service';
 import { Product } from '../../models/product.model';
 import { ComboView } from '../../models/combo.model';
 
@@ -22,6 +24,8 @@ describe('ProductDetailsComponent', () => {
   let comboServiceSpy: jasmine.SpyObj<ComboService>;
   let cartServiceSpy: jasmine.SpyObj<CartService>;
   let messageServiceSpy: jasmine.SpyObj<MessageService>;
+  let journeySpy: jasmine.SpyObj<JourneyService>;
+  let signedIn = false;
   let router: Router;
   let routerSpy: jasmine.Spy;
   let titleSpy: jasmine.SpyObj<Title>;
@@ -59,6 +63,8 @@ describe('ProductDetailsComponent', () => {
     comboServiceSpy = jasmine.createSpyObj('ComboService', ['getProductCombos']);
     cartServiceSpy = jasmine.createSpyObj('CartService', ['addToCart', 'addComboToCart']);
     messageServiceSpy = jasmine.createSpyObj('MessageService', ['add']);
+    journeySpy = jasmine.createSpyObj('JourneyService', ['viewProduct']);
+    signedIn = false;
     titleSpy = jasmine.createSpyObj('Title', ['setTitle']);
     metaSpy = jasmine.createSpyObj('Meta', ['updateTag']);
 
@@ -93,6 +99,8 @@ describe('ProductDetailsComponent', () => {
           useValue: { categories: signal([{ id: 'cat-1', name: 'Clay Art', slug: 'clay' }]) }
         },
         { provide: MessageService, useValue: messageServiceSpy },
+        { provide: AuthService, useValue: { isAuthenticated: () => signedIn } },
+        { provide: JourneyService, useValue: journeySpy },
         { provide: Title, useValue: titleSpy },
         { provide: Meta, useValue: metaSpy }
       ]
@@ -118,6 +126,50 @@ describe('ProductDetailsComponent', () => {
     expect(component.images()).toEqual(['lamp1.jpg', 'lamp2.jpg']);
     expect(component.thumbnailImages()).toEqual(['t1.jpg', 'm2.jpg', 'l3.jpg', 'p4.jpg']);
     expect(titleSpy.setTitle).toHaveBeenCalledWith('Terracotta Lamp | Karukolpo');
+  });
+
+  it('reports the view of a product, but not that of a signed-in admin', () => {
+    expect(journeySpy.viewProduct).toHaveBeenCalledOnceWith('p1', '/products/terracotta-lamp');
+
+    productServiceSpy.getProductById.and.returnValue(of({ ...mainProduct, slug: undefined } as any));
+    component.loadProduct('p1');
+    expect(journeySpy.viewProduct).toHaveBeenCalledWith('p1', '/products/p1');
+
+    journeySpy.viewProduct.calls.reset();
+    signedIn = true;
+    component.loadProduct('terracotta-lamp');
+    expect(journeySpy.viewProduct).not.toHaveBeenCalled();
+  });
+
+  it('never shows an answer that arrives after the visitor has moved on', () => {
+    const slow = { product: new Subject<any>(), combos: new Subject<any>(), fbt: new Subject<any>(), related: new Subject<any>() };
+    productServiceSpy.getProductById.and.callFake((id: string) => id === 'other' ? slow.product : of(mainProduct));
+    comboServiceSpy.getProductCombos.and.callFake((id: string) => id === 'other' ? slow.combos : of([]));
+    productServiceSpy.getFrequentlyBoughtTogether.and.callFake((id: string) => id === 'other' ? slow.fbt : of([]));
+    productServiceSpy.getRelatedProducts.and.callFake((id: string) => id === 'other' ? slow.related : of([]));
+
+    paramMap$.next(convertToParamMap({ id: 'other' }));
+    paramMap$.next(convertToParamMap({ id: 'terracotta-lamp' }));   // "back" before the other one is there
+    slow.product.next({ ...mainProduct, id: 'p2', slug: 'other', name: 'Other' });
+    slow.combos.next([{ id: 'c2' }]);
+    slow.fbt.next([fbt1]);
+    slow.related.next([fbt1]);
+
+    expect(component.product()?.id).toBe('p1');
+    expect(component.combos()).toEqual([]);
+    expect(component.fbtProducts()).toEqual([]);
+    expect(component.relatedProducts()).toEqual([]);
+    expect(component.loading()).toBeFalse();
+  });
+
+  it('does not bring the visitor back when an old address answers after leaving', () => {
+    const slow = new Subject<any>();
+    productServiceSpy.getProductById.and.returnValue(slow);
+    paramMap$.next(convertToParamMap({ id: 'old-slug' }));
+    routerSpy.calls.reset();
+    fixture.destroy();
+    slow.next(mainProduct);
+    expect(routerSpy).not.toHaveBeenCalled();
   });
 
   it('should compute categoryName and categoryLink across all branches', () => {

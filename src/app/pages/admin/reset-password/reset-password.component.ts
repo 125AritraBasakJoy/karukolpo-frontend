@@ -29,7 +29,7 @@ export class ResetPasswordComponent implements OnInit {
   newPassword = '';
   confirmPassword = '';
   saving = signal<boolean>(false);
-  resetSuccess = false;
+  resetSuccess = signal<boolean>(false);
 
   passwordRules = {
     length: false,
@@ -81,7 +81,7 @@ export class ResetPasswordComponent implements OnInit {
     this.authService.resetPassword(this.token!, this.newPassword).subscribe({
       next: () => {
         this.saving.set(false);
-        this.resetSuccess = true;
+        this.resetSuccess.set(true);
       },
       error: (error) => {
         console.error('Reset password error:', error);

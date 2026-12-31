@@ -70,7 +70,7 @@ flowchart LR
 - **Rich Text & Sanitization**: [Quill](https://quilljs.com/) & DOMPurify
 - **Invoices, PDF & Printing**: [jsPDF](https://github.com/parallax/jsPDF), [jsPDF-AutoTable](https://github.com/simonbengtsson/jspdf-autotable), [html2canvas](https://html2canvas.hertzen.com/), [JsBarcode](https://lindell.me/JsBarcode/), Web Bluetooth / WebUSB / Web Serial (ESC/POS)
 - **State & Async**: [RxJS](https://rxjs.dev/) & Angular Signals
-- **Analytics**: Google Analytics 4 (`GtagService`) & Google Tag Manager (`GTM-KRCVFWG2`)
+- **Analytics**: Google Analytics 4 (`GtagService`) loaded directly through `gtag.js`
 - **Tooling, Proxy & QA**: Caddy, Docker, Karma + Jasmine (100% per-file coverage), Playwright E2E, ESLint (`angular-eslint`), Husky
 
 ## 🚀 Getting Started

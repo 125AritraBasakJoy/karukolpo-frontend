@@ -233,4 +233,9 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-        run: npx --yes netlify-cli@17 deploy --prod --dir=dist/karukolpo-frontend/browser
+        run: |
+          if [ -z "$NETLIFY_AUTH_TOKEN" ] || [ -z "$NETLIFY_SITE_ID" ]; then
+            echo "::error::Missing NETLIFY_AUTH_TOKEN or NETLIFY_SITE_ID GitHub Actions secret."
+            exit 1
+          fi
+          npx --yes netlify-cli@17 deploy --prod --dir=dist/karukolpo-frontend/browser --auth="$NETLIFY_AUTH_TOKEN" --site="$NETLIFY_SITE_ID"
